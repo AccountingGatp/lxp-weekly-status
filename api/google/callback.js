@@ -22,7 +22,7 @@ export default async function handler(req, res) {
       'Gmail connected',
       saved
         ? '<p>Connected. Drafts will be created in this Gmail account.</p><p><a href="/">Back to the app</a></p>'
-        : `<p><b>No KV store is set up.</b> Copy this into the <code>GOOGLE_REFRESH_TOKEN</code> environment variable and redeploy:</p><pre>${esc(t.refresh_token)}</pre><p><a href="/">Back to the app</a></p>`,
+        : `<p><b>No database is connected.</b> Copy this into the <code>GOOGLE_REFRESH_TOKEN</code> environment variable and redeploy:</p><pre>${esc(t.refresh_token)}</pre><p><a href="/">Back to the app</a></p>`,
     );
   } catch (err) {
     page(res, 500, 'Gmail connection failed', `<p>${esc(err.message)}</p>`);

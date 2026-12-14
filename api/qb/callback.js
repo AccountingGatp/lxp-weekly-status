@@ -14,7 +14,7 @@ export default async function handler(req, res) {
     await audit(user, 'quickbooks_connected', { realmId });
     const body = saved
       ? `<p>Connected. The token is saved and will refresh itself.</p>`
-      : `<p><b>No KV store is set up</b>, so the token couldn't be saved. Add Upstash Redis in Vercel (recommended), or copy this into the <code>QB_REFRESH_TOKEN</code> environment variable. QuickBooks replaces it regularly, so this only works for a short time without the store.</p><pre>${esc(tokens.refresh_token)}</pre>`;
+      : `<p><b>No database is connected</b>, so the token couldn't be saved. Connect Neon in Vercel (recommended), or copy this into the <code>QB_REFRESH_TOKEN</code> environment variable. QuickBooks replaces it regularly, so this only works for a short time without the store.</p><pre>${esc(tokens.refresh_token)}</pre>`;
     page(
       res,
       200,

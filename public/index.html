@@ -358,7 +358,7 @@ async function start() {
   $('hello').textContent = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   $('client').innerHTML = me.clients.map((c) => `<option value="${esc(c.key)}">${esc(c.name)}</option>`).join('');
   if (me.admin) document.querySelectorAll('.admin').forEach((el) => el.classList.remove('hidden'));
-  if (!me.kvStore) show(null, 'No KV store is configured. QuickBooks connections will expire and activity is not saved. Add Upstash Redis in Vercel.', 'warn');
+  if (!me.kvStore) show(null, 'No database is connected. QuickBooks connections will expire and activity is not saved. Connect Neon in Vercel → Storage.', 'warn');
 }
 
 function freshness(date, asOf) {
@@ -491,7 +491,7 @@ $('loadAudit').onclick = async () => {
       ? entries.map((e) => `<li><span class="pt ${tone(e.action)}"></span><div>
           <div class="what">${esc(label[e.action] || e.action)}${e.subject ? ` · ${esc(e.subject)}` : ''}</div>
           <div class="meta">${esc(e.email)} · ${esc(fmt(e.at))}${e.to ? ` · to ${esc(e.to.join(', '))}` : ''}${e.error ? ` · ${esc(e.error)}` : ''}</div></div></li>`).join('')
-      : `<li><span></span><div class="meta">${stored ? 'No activity yet.' : 'Activity is only kept once Upstash Redis (KV) is connected. Until then it is in the Vercel logs.'}</div></li>`;
+      : `<li><span></span><div class="meta">${stored ? 'No activity yet.' : 'Activity is only kept once a database (Neon) is connected. Until then it is in the Vercel logs.'}</div></li>`;
     $('auditBox').classList.remove('hidden');
     $('loadAudit').textContent = 'Refresh';
   } catch (e) { show(null, esc(e.message), 'err'); }

@@ -12,7 +12,7 @@ email and composing a new one. It:
 
 It runs on its own every Friday at 6:00 PM IST, and you can also run it any time from the review page, where every value can be corrected before the draft is created.
 
-No npm dependencies. Node 20+.
+One dependency (`@neondatabase/serverless`, the Neon driver). Node 20+.
 
 ## Project layout
 
@@ -48,10 +48,15 @@ One OAuth client handles both signing in to the app and creating the Gmail draft
 - Copy the values into `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 - Scopes used: `openid email` (sign-in) and `gmail.compose` (create drafts only; it can't read the inbox).
 
-### 3. Token storage (strongly recommended)
-QuickBooks replaces its refresh token regularly, so the newest one has to be saved
-between runs. In Vercel: **Storage → Marketplace → Upstash for Redis**, then connect it to the
-project. That sets `KV_REST_API_URL` and `KV_REST_API_TOKEN` for you. The free tier is plenty.
+### 3. Database: Neon Postgres (strongly recommended)
+QuickBooks replaces its refresh token regularly, so the newest one has to be saved between runs. The
+activity log is kept here too.
+- In Vercel: **Storage → Create Database → Neon (Serverless Postgres)**, then connect it to this project
+  (Production, plus Preview if you use it). Vercel adds `DATABASE_URL` for you.
+- Nothing else to do: the app creates its two tables (`app_kv`, `audit_log`) on first use.
+- The activity log keeps full history in Postgres, so you can query it in Neon's SQL editor, e.g.
+  `SELECT at, email, action, detail FROM audit_log ORDER BY at DESC;`
+- Upstash Redis still works as an alternative (`KV_REST_API_URL` + `KV_REST_API_TOKEN`). It's only used if `DATABASE_URL` is not set.
 
 ### 4. GitHub + Vercel
 ```bash
