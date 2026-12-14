@@ -1,0 +1,13 @@
+{
+  "name": "weekly-work-status",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Builds the weekly work-status email from QuickBooks Online and saves it as a Gmail draft.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

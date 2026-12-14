@@ -1,0 +1,127 @@
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { accounts, balanceSheet, generalLedger } from './fixtures.js';
+import { buildStatus, getClient, cleanEdited } from '../lib/build.js';
+import { renderEmail, formatMoney } from '../lib/email.js';
+import { buildMime } from '../lib/gmail.js';
+import { monthEnd, todayISO } from '../lib/dates.js';
+
+const realFetch = globalThis.fetch;
+const calls = [];
+
+before(() => {
+  Object.assign(process.env, {
+    QB_CLIENT_ID: 'id',
+    QB_CLIENT_SECRET: 'secret',
+    QB_REFRESH_TOKEN: 'rt',
+    QB_REALM_ID_LXP: '9130',
+  });
+  delete process.env.KV_REST_API_URL;
+  delete process.env.UPSTASH_REDIS_REST_URL;
+  globalThis.fetch = async (input, init = {}) => {
+    const url = new URL(String(input));
+    calls.push(url);
+    const json = (body) => new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    if (url.hostname === 'oauth.platform.intuit.com') {
+      assert.match(init.headers.Authorization, /^Basic /);
+      return json({ access_token: 'at', refresh_token: 'rt', expires_in: 3600 });
+    }
+    assert.equal(url.hostname, 'quickbooks.api.intuit.com');
+    assert.equal(init.headers.Authorization, 'Bearer at');
+    if (url.pathname.endsWith('/query')) return json({ QueryResponse: { Account: accounts } });
+    if (url.pathname.endsWith('/reports/BalanceSheet')) return json(balanceSheet);
+    if (url.pathname.endsWith('/reports/GeneralLedger')) return json(generalLedger[url.searchParams.get('account')]);
+    throw new Error(`unexpected ${url}`);
+  };
+});
+after(() => {
+  globalThis.fetch = realFetch;
+});
+
+test('builds the LXP status from QuickBooks data', async () => {
+  const data = await buildStatus('lxp', { today: '2026-12-11' });
+  const byLabel = Object.fromEntries(data.tasks.map((t) => [t.label, t.date]));
+  assert.equal(byLabel['First Citizen Clearing'], '2026-12-10'); // matches the screenshot / transcript
+  assert.equal(byLabel['Sezzle Payment Clearing'], '2026-12-09');
+  assert.equal(byLabel['Bank Updation'], '2026-12-08'); // min of 12/08 and 12/10
+  assert.equal(byLabel['Bank Reconciliation'], '2026-10-31'); // last reconciled txn in Oct -> statement end
+  assert.deepEqual(
+    data.balances.map((b) => [b.label, b.amount]),
+    [
+      ['First Citizen Clearing', 0],
+      ['Sezzle', 2220.16],
+      ['Undeposited fund', 45682.41],
+    ],
+  );
+  assert.deepEqual(data.warnings, []);
+  assert.ok(calls.some((u) => u.pathname.includes('/v3/company/9130/')));
+  const gl = calls.find((u) => u.pathname.endsWith('GeneralLedger'));
+  assert.equal(gl.searchParams.get('end_date'), '2026-12-11');
+  assert.equal(gl.searchParams.get('accounting_method'), 'Accrual');
+
+  const email = renderEmail(getClient('lxp'), data);
+  assert.equal(email.subject, 'LXP- Weekly Work status _12.11.2026');
+  assert.deepEqual(email.to, ['admin@clubhousedrops.com']);
+  for (const s of ['Hi Cody,', '12/10/2026', '12/09/2026', '10/31/2026', 'Balance as of 12/11/2026', '$2,220.16', '$45,682.41', '$0<', 'Pooja Kasera']) {
+    assert.ok(email.html.includes(s), `missing ${s}`);
+  }
+});
+
+test('edited values are validated and re-rendered', () => {
+  const client = getClient('lxp');
+  const { data, overrides } = cleanEdited(
+    {
+      asOf: '2026-12-11',
+      tasks: [{ no: 1, label: 'Sezzle Payment Clearing', date: '2026-12-10' }],
+      balances: [{ label: 'Sezzle', amount: '2220.16' }],
+      to: 'a@b.com, c@d.com',
+      cc: '',
+      subject: 'Hello\r\nBcc: x@y.com',
+    },
+    client,
+  );
+  assert.deepEqual(overrides.to, ['a@b.com', 'c@d.com']);
+  assert.equal(overrides.subject, 'Hello Bcc: x@y.com'); // no header injection
+  const email = renderEmail(client, data, overrides);
+  assert.ok(email.html.includes('12/10/2026'));
+  assert.throws(() => cleanEdited({ asOf: '2026-12-11', to: 'not-an-email' }, client), /Bad email/);
+  assert.throws(() => cleanEdited({ asOf: 'x' }, client), /asOf/);
+});
+
+test('helpers', () => {
+  assert.equal(formatMoney(0), '$0');
+  assert.equal(formatMoney(5583.48), '$5,583.48');
+  assert.equal(formatMoney(-105632.37), '-$105,632.37');
+  assert.equal(monthEnd('2026-02-10'), '2026-02-28');
+  assert.equal(monthEnd('2026-10-29'), '2026-10-31');
+  assert.equal(todayISO('Asia/Kolkata', new Date('2026-12-11T20:00:00Z')), '2026-12-12');
+  const mime = buildMime({ to: ['a@b.com'], cc: [], subject: 'S', html: '<b>x</b>', text: 'x' });
+  assert.match(mime, /To: a@b.com\r\n/);
+  assert.match(mime, /multipart\/alternative/);
+});
+
+test('email settings come from environment variables when set', () => {
+  const keys = ['LXP_EMAIL_TO', 'LXP_EMAIL_CC', 'LXP_EMAIL_SUBJECT', 'LXP_EMAIL_SIGNATURE'];
+  Object.assign(process.env, {
+    LXP_EMAIL_TO: 'cody@example.com; owner@example.com',
+    LXP_EMAIL_CC: 'team@firm.com',
+    LXP_EMAIL_SUBJECT: 'LXP Status {MM}/{DD}',
+    LXP_EMAIL_SIGNATURE: 'Pooja Kasera\\nGATP Accounting',
+  });
+  try {
+    const client = getClient('lxp');
+    assert.deepEqual(client.email.to, ['cody@example.com', 'owner@example.com']);
+    assert.deepEqual(client.email.cc, ['team@firm.com']);
+    const email = renderEmail(client, { asOf: '2026-12-11', tasks: [], balances: [] });
+    assert.equal(email.subject, 'LXP Status 12/11');
+    assert.deepEqual(email.to, ['cody@example.com', 'owner@example.com']);
+    assert.ok(email.html.includes('Pooja Kasera<br>GATP Accounting'));
+    process.env.LXP_EMAIL_CC = 'none';
+    assert.deepEqual(getClient('lxp').email.cc, []);
+    process.env.LXP_EMAIL_TO = 'not-an-email';
+    assert.throws(() => getClient('lxp'), /LXP_EMAIL_TO has an invalid email/);
+  } finally {
+    for (const k of keys) delete process.env[k];
+  }
+  assert.deepEqual(getClient('lxp').email.to, ['admin@clubhousedrops.com']); // falls back to config
+});

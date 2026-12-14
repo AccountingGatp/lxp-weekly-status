@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Weekly Work Status</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --panel: #ffffff; --ink: #0f172a; --muted: #64748b; --line: #e5e9f2; --soft: #f8fafc;
+    --brand: #4f46e5; --brand-2: #7c3aed; --brand-ink: #ffffff; --ring: rgba(79,70,229,.25);
+    --ok: #059669; --ok-bg: #ecfdf5; --warn: #b45309; --warn-bg: #fffbeb; --bad: #dc2626; --bad-bg: #fef2f2;
+    --shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.06);
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1020; --panel: #121a2e; --ink: #e6e9f2; --muted: #94a3b8; --line: #23304d; --soft: #0f1628;
+      --ok-bg: rgba(5,150,105,.14); --warn-bg: rgba(180,83,9,.16); --bad-bg: rgba(220,38,38,.15);
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+  .hidden { display: none !important; }
+  button, input, select { font: inherit; color: inherit; }
+  a { color: inherit; }
+
+  /* ---------- sign-in ---------- */
+  #login { min-height: 100vh; display: grid; place-items: center; padding: 24px;
+    background: radial-gradient(1200px 600px at 10% -10%, rgba(124,58,237,.25), transparent 60%),
+                radial-gradient(900px 500px at 110% 110%, rgba(79,70,229,.25), transparent 60%), var(--bg); }
+  .signin { width: 100%; max-width: 400px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 36px 32px; box-shadow: var(--shadow); text-align: center; }
+  .logo { width: 52px; height: 52px; border-radius: 14px; margin: 0 auto 18px; display: grid; place-items: center; color: #fff;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: 0 8px 20px rgba(79,70,229,.35); }
+  .signin h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: -.01em; }
+  .signin p { color: var(--muted); margin: 0 0 24px; }
+  .btn-google { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 12px 16px; border-radius: 10px;
+    text-decoration: none; font-weight: 600; color: var(--brand-ink); background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: 0 6px 16px rgba(79,70,229,.3); transition: transform .15s, box-shadow .15s; }
+  .btn-google:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(79,70,229,.35); }
+  .fine { font-size: 12px; color: var(--muted); margin-top: 18px; display: flex; gap: 6px; justify-content: center; align-items: center; }
+
+  /* ---------- app shell ---------- */
+  header.top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--panel) 85%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .top-in { max-width: 1120px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.01em; }
+  .brand .logo { width: 32px; height: 32px; border-radius: 9px; margin: 0; box-shadow: none; }
+  .spacer { flex: 1; }
+  .links { display: flex; gap: 4px; }
+  .link { padding: 6px 10px; border-radius: 8px; text-decoration: none; color: var(--muted); font-weight: 500; font-size: 13px; }
+  .link:hover { background: var(--soft); color: var(--ink); }
+  .user { display: flex; align-items: center; gap: 10px; padding-left: 12px; border-left: 1px solid var(--line); }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; color: #fff; background: linear-gradient(135deg, #0ea5e9, var(--brand)); }
+  .user .who { font-size: 13px; line-height: 1.2; }
+  .user .who small { display: block; color: var(--muted); font-size: 11px; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 80px; }
+  .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  .hero h1 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
+  .hero p { margin: 4px 0 0; color: var(--muted); }
+  .actions { display: flex; gap: 10px; align-items: center; }
+  select { padding: 10px 36px 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; font-weight: 600; transition: background .15s, transform .1s, box-shadow .15s; }
+  .btn:hover { background: var(--soft); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { border: 0; color: var(--brand-ink); background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: 0 6px 16px rgba(79,70,229,.28); }
+  .btn.primary:hover { box-shadow: 0 8px 20px rgba(79,70,229,.36); }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: s .7s linear infinite; display: none; }
+  .busy .spin { display: inline-block; }
+  .busy .ic { display: none; }
+  @keyframes s { to { transform: rotate(360deg); } }
+
+  .steps { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .step { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); color: var(--muted); font-size: 13px; font-weight: 500; }
+  .step b { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: var(--soft); border: 1px solid var(--line); }
+  .step.on { color: var(--ink); border-color: color-mix(in srgb, var(--brand) 40%, var(--line)); }
+  .step.on b { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .step.done b { background: var(--ok); color: #fff; border-color: var(--ok); }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 18px; }
+  .card-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  .card-h h2 { font-size: 15px; margin: 0; display: flex; align-items: center; gap: 8px; }
+  .card-h .hint { color: var(--muted); font-size: 12px; }
+  .card-b { padding: 8px 20px 18px; }
+
+  .empty { text-align: center; padding: 56px 20px; color: var(--muted); }
+  .empty .logo { opacity: .9; }
+  .empty h3 { color: var(--ink); margin: 0 0 4px; font-size: 16px; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+  .stat::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--brand), var(--brand-2)); opacity: .8; }
+  .stat .k { color: var(--muted); font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .04em; }
+  .stat .v { font-size: 22px; font-weight: 700; letter-spacing: -.02em; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .stat .s { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+  .two { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 18px; align-items: start; }
+  .two > * { min-width: 0; }
+  #tasks input[type=date] { width: 148px; }
+  #tasks td:first-child { width: 44px; }
+  .task-name { white-space: nowrap; }
+
+  table.t { width: 100%; border-collapse: collapse; }
+  .t th { text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 12px 8px 8px; }
+  .t td { padding: 12px 8px; border-top: 1px solid var(--line); vertical-align: middle; }
+  .t tr:first-child td { border-top: 0; }
+  .num { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--soft); border: 1px solid var(--line); font-weight: 600; font-size: 13px; color: var(--muted); }
+  .task-name { font-weight: 600; }
+  .src { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .chip.ok { color: var(--ok); background: var(--ok-bg); }
+  .chip.warn { color: var(--warn); background: var(--warn-bg); }
+  .chip.bad { color: var(--bad); background: var(--bad-bg); }
+
+  input[type=date], input[type=number], input[type=text], input:not([type]) {
+    padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); outline: none; transition: border-color .15s, box-shadow .15s; }
+  input:focus, select:focus { border-color: var(--brand); box-shadow: 0 0 0 4px var(--ring); outline: none; }
+  .money { position: relative; display: inline-block; }
+  .money span { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+  .money input { padding-left: 22px; width: 150px; text-align: right; font-variant-numeric: tabular-nums; }
+  .asof { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+
+  .field { margin-top: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+  .field input { width: 100%; }
+  .bar { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+
+  .mail { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); }
+  .mail-h { background: var(--soft); border-bottom: 1px solid var(--line); padding: 12px 16px; font-size: 13px; }
+  .mail-h .row { display: flex; gap: 8px; padding: 2px 0; }
+  .mail-h .row span:first-child { color: var(--muted); width: 58px; flex-shrink: 0; }
+  .mail-h .subj { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+  .mail-b { background: #fff; color: #000; padding: 18px 20px; overflow-x: auto; }
+  .mail-b table { min-width: 0 !important; width: 100% !important; }
+  @media (max-width: 560px) { .mail-b { padding: 14px 12px; } .mail-b table { font-size: 11px !important; } }
+
+  .toast { position: fixed; right: 20px; bottom: 20px; z-index: 50; max-width: 420px; display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); box-shadow: 0 12px 32px rgba(15,23,42,.18); transform: translateY(20px); opacity: 0; transition: .25s; pointer-events: none; }
+  .toast.show { transform: none; opacity: 1; pointer-events: auto; }
+  .toast .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+  .toast.ok .dot { background: var(--ok); } .toast.warn .dot { background: var(--warn); } .toast.err .dot { background: var(--bad); }
+  .toast button { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 0 0 0 6px; font-size: 16px; line-height: 1; }
+
+  .notes { display: grid; gap: 8px; margin-bottom: 18px; }
+  .note { padding: 10px 14px; border-radius: 10px; font-size: 13px; display: flex; gap: 8px; }
+  .note.warn { background: var(--warn-bg); color: var(--warn); }
+  .note.err { background: var(--bad-bg); color: var(--bad); }
+  .note.ok { background: var(--ok-bg); color: var(--ok); }
+
+  .timeline { list-style: none; margin: 0; padding: 4px 0 0; }
+  .timeline li { display: grid; grid-template-columns: 14px 1fr; gap: 12px; padding: 8px 0; }
+  .timeline .pt { width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; background: var(--brand); box-shadow: 0 0 0 4px var(--ring); }
+  .timeline .pt.bad { background: var(--bad); box-shadow: 0 0 0 4px var(--bad-bg); }
+  .timeline .pt.ok { background: var(--ok); box-shadow: 0 0 0 4px var(--ok-bg); }
+  .timeline .what { font-weight: 600; }
+  .timeline .meta { color: var(--muted); font-size: 12px; }
+
+  @media (max-width: 920px) { .two { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 680px) {
+    #tasks thead { display: none; }
+    #tasks tr { display: grid; grid-template-columns: 40px 1fr; gap: 6px 10px; padding: 12px 0; border-top: 1px solid var(--line); }
+    #tasks tr:first-child { border-top: 0; }
+    #tasks td { border: 0; padding: 0; }
+    #tasks td:nth-child(3), #tasks td:nth-child(4) { grid-column: 2; }
+    #tasks td:first-child { grid-row: span 3; width: auto; }
+    .task-name { white-space: normal; }
+    .card-h { flex-wrap: wrap; }
+    .money input { width: 130px; }
+  }
+  @media (max-width: 560px) { .actions { width: 100%; } .actions select { flex: 1; min-width: 0; } .links { display: none; } .user .who { display: none; } .stats { grid-template-columns: 1fr; } .hero h1 { font-size: 22px; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z" opacity=".0"/><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v5c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M15 11.5c3.1.2 6 1.4 6 2.9v3.6c0 1.7-2.7 3-6 3-1.8 0-3.4-.4-4.5-1"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+</svg>
+
+<!-- ============ Sign-in ============ -->
+<section id="login" class="hidden">
+  <div class="signin">
+    <div class="logo"><svg width="26" height="26"><use href="#i-logo"/></svg></div>
+    <h1>Weekly Work Status</h1>
+    <p>QuickBooks numbers to a ready-to-review Gmail draft.</p>
+    <a class="btn-google" href="/api/auth/login">Sign in with Google</a>
+    <div class="fine"><svg width="13" height="13"><use href="#i-lock"/></svg> Only approved team members can sign in.</div>
+  </div>
+</section>
+
+<!-- ============ App ============ -->
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="top-in">
+      <div class="brand"><div class="logo"><svg width="18" height="18"><use href="#i-logo"/></svg></div>Weekly Work Status</div>
+      <div class="spacer"></div>
+      <nav class="links">
+        <a class="link admin hidden" href="/api/qb/connect">Connect QuickBooks</a>
+        <a class="link admin hidden" href="/api/google/connect">Connect Gmail</a>
+      </nav>
+      <div class="user">
+        <div class="avatar" id="avatar">?</div>
+        <div class="who"><span id="who"></span><small id="role"></small></div>
+        <a class="link" href="/api/auth/logout">Sign out</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <h1 id="hello">Weekly status</h1>
+        <p>Fetch the latest figures, check them, then save the email to Gmail drafts.</p>
+      </div>
+      <div class="actions">
+        <select id="client" aria-label="Client"></select>
+        <button class="btn primary" id="fetch"><span class="spin"></span><svg class="ic" width="16" height="16"><use href="#i-refresh"/></svg>Fetch from QuickBooks</button>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step on" id="st1"><b>1</b>Fetch</div>
+      <div class="step" id="st2"><b>2</b>Review</div>
+      <div class="step" id="st3"><b>3</b>Save draft</div>
+    </div>
+
+    <div id="msg" class="notes"></div>
+
+    <div class="card" id="emptyState">
+      <div class="empty">
+        <div class="logo"><svg width="26" height="26"><use href="#i-refresh"/></svg></div>
+        <h3>Nothing loaded yet</h3>
+        <div>Pick the client and click <b>Fetch from QuickBooks</b>. Nothing is sent: you get a draft to review.</div>
+      </div>
+    </div>
+
+    <div id="editor" class="hidden">
+      <div class="stats" id="stats"></div>
+
+      <div class="two">
+        <div>
+          <div class="card">
+            <div class="card-h"><h2><svg width="16" height="16"><use href="#i-list"/></svg>Tasks</h2><span class="hint">Edit any date before drafting</span></div>
+            <div class="card-b">
+              <table class="t" id="tasks">
+                <thead><tr><th style="width:44px">No.</th><th>Task</th><th>Completed till</th><th style="width:120px">Status</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h2><svg width="16" height="16"><use href="#i-coins"/></svg>Clearing accounts</h2>
+              <label class="asof">Balance as of <input type="date" id="asOf"></label></div>
+            <div class="card-b">
+              <table class="t" id="balances">
+                <thead><tr><th>Account</th><th style="text-align:right">Balance</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-h"><h2><svg width="16" height="16"><use href="#i-mail"/></svg>Email</h2><span class="hint">Preview updates as you edit</span></div>
+            <div class="card-b">
+              <div class="field"><label for="to">To</label><input id="to" type="text"></div>
+              <div class="field"><label for="cc">Cc</label><input id="cc" type="text" placeholder="Optional"></div>
+              <div class="field"><label for="subject">Subject</label><input id="subject" type="text"></div>
+              <div class="bar">
+                <button class="btn primary" id="draft"><span class="spin"></span><svg class="ic" width="16" height="16"><use href="#i-mail"/></svg>Create Gmail draft</button>
+                <button class="btn" id="refresh">Refresh preview</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mail">
+            <div class="mail-h">
+              <div class="subj" id="pvSubject"></div>
+              <div class="row"><span>To</span><span id="pvTo"></span></div>
+              <div class="row" id="pvCcRow"><span>Cc</span><span id="pvCc"></span></div>
+            </div>
+            <div class="mail-b" id="preview"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card admin hidden" style="margin-top:18px">
+      <div class="card-h"><h2><svg width="16" height="16"><use href="#i-clock"/></svg>Recent activity</h2><button class="btn" id="loadAudit">Show</button></div>
+      <div class="card-b hidden" id="auditBox"><ul class="timeline" id="audit"></ul></div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span class="dot"></span><div id="toastText"></div><button id="toastX" aria-label="Close">×</button></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let current = null;
+let previewTimer = null;
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = (n) => { const v = Number(n) || 0; if (Math.abs(v) < 0.005) return '$0'; return (v < 0 ? '-' : '') + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+const us = (iso) => iso ? `${iso.slice(5,7)}/${iso.slice(8,10)}/${iso.slice(0,4)}` : '—';
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+
+// Notes stay at the top (warnings, errors); the toast is for quick confirmations.
+function show(_el, html, cls) {
+  $('msg').innerHTML = html ? `<div class="note ${cls}">${html}</div>` : '';
+}
+let toastTimer;
+function toast(text, cls = 'ok') {
+  const t = $('toast');
+  t.className = `toast show ${cls}`;
+  $('toastText').textContent = text;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 6000);
+}
+$('toastX').onclick = () => $('toast').classList.remove('show');
+
+function busy(btn, on) { btn.disabled = on; btn.classList.toggle('busy', on); }
+function step(n) {
+  [1, 2, 3].forEach((i) => {
+    const el = $('st' + i);
+    el.classList.toggle('done', i < n);
+    el.classList.toggle('on', i === n);
+  });
+}
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { ...opts, credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) } });
+  if (r.status === 401) { location.reload(); throw new Error('Signed out'); }
+  const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
+  if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+  return j;
+}
+
+async function start() {
+  const me = await fetch('/api/auth/me', { credentials: 'same-origin' }).then((r) => r.json());
+  if (!me.signedIn) { $('login').classList.remove('hidden'); return; }
+  $('app').classList.remove('hidden');
+  $('who').textContent = me.email;
+  $('role').textContent = me.admin ? 'Admin' : 'Team member';
+  $('avatar').textContent = me.email.slice(0, 1).toUpperCase();
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Asia/Kolkata' }).format(new Date()));
+  $('hello').textContent = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  $('client').innerHTML = me.clients.map((c) => `<option value="${esc(c.key)}">${esc(c.name)}</option>`).join('');
+  if (me.admin) document.querySelectorAll('.admin').forEach((el) => el.classList.remove('hidden'));
+  if (!me.kvStore) show(null, 'No KV store is configured. QuickBooks connections will expire and activity is not saved. Add Upstash Redis in Vercel.', 'warn');
+}
+
+function freshness(date, asOf) {
+  if (!date) return '<span class="chip bad">No data</span>';
+  const d = daysBetween(date, asOf);
+  if (d <= 0) return '<span class="chip ok">Up to date</span>';
+  const label = d === 1 ? '1 day behind' : `${d} days behind`;
+  return `<span class="chip ${d <= 3 ? 'ok' : d <= 14 ? 'warn' : 'bad'}">${label}</span>`;
+}
+
+function renderStats() {
+  const asOf = $('asOf').value || current.asOf;
+  const bal = current.balances.map((b, i) => ({ ...b, amount: Number(document.querySelector(`[data-bal="${i}"]`)?.value ?? b.amount) }));
+  const dates = current.tasks.map((t, i) => document.querySelector(`[data-task="${i}"]`)?.value || t.date).filter(Boolean);
+  const late = dates.filter((d) => daysBetween(d, asOf) > 14).length + (current.tasks.length - dates.length);
+  $('stats').innerHTML = [
+    ...bal.map((b) => `<div class="stat"><div class="k">${esc(b.label)}</div><div class="v">${esc(money(b.amount))}</div><div class="s">as of ${esc(us(asOf))}</div></div>`),
+    `<div class="stat"><div class="k">Tasks on track</div><div class="v">${current.tasks.length - late}/${current.tasks.length}</div><div class="s">${late ? `${late} more than 2 weeks behind` : 'all within 2 weeks'}</div></div>`,
+  ].join('');
+}
+
+function renderStatus() {
+  const asOf = $('asOf').value || current.asOf;
+  current.tasks.forEach((t, i) => {
+    const v = document.querySelector(`[data-task="${i}"]`).value;
+    $('fresh' + i).innerHTML = freshness(v, asOf);
+  });
+  renderStats();
+}
+
+function fill(data) {
+  current = data;
+  $('asOf').value = data.asOf;
+  $('tasks').querySelector('tbody').innerHTML = data.tasks.map((t, i) => `
+    <tr>
+      <td><div class="num">${esc(t.no)}</div></td>
+      <td><div class="task-name">${esc(t.label)}</div>
+        <div class="src">${(t.detail || []).map((d) => `${esc(d.account.split(':').pop().replace(/ Account$/, '').replace(/^LXP /, ''))}: ${esc(us(d.date))}`).join(' · ')}</div></td>
+      <td><input type="date" data-task="${i}" value="${esc(t.date || '')}"></td>
+      <td id="fresh${i}"></td>
+    </tr>`).join('');
+  $('balances').querySelector('tbody').innerHTML = data.balances.map((b, i) => `
+    <tr>
+      <td><div class="task-name">${esc(b.label)}</div><div class="src">${esc(b.account || '')}</div></td>
+      <td style="text-align:right"><label class="money"><span>$</span><input type="number" step="0.01" data-bal="${i}" value="${Number(b.amount).toFixed(2)}" aria-label="${esc(b.label)} balance"></label></td>
+    </tr>`).join('');
+  $('to').value = (data.email.to || []).join(', ');
+  $('cc').value = (data.email.cc || []).join(', ');
+  $('subject').value = data.email.subject;
+  setPreview(data.email);
+  $('emptyState').classList.add('hidden');
+  $('editor').classList.remove('hidden');
+  renderStatus();
+  step(2);
+  document.querySelectorAll('#editor input').forEach((el) => el.addEventListener('input', () => { renderStatus(); schedulePreview(); }));
+}
+
+function setPreview(email) {
+  $('pvSubject').textContent = email.subject;
+  $('pvTo').textContent = (email.to || []).join(', ');
+  $('pvCc').textContent = (email.cc || []).join(', ');
+  $('pvCcRow').classList.toggle('hidden', !(email.cc || []).length);
+  $('preview').innerHTML = email.html;
+}
+
+function edited() {
+  return {
+    client: $('client').value,
+    asOf: $('asOf').value,
+    tasks: current.tasks.map((t, i) => ({ no: t.no, label: t.label, date: document.querySelector(`[data-task="${i}"]`).value || null })),
+    balances: current.balances.map((b, i) => ({ label: b.label, amount: Number(document.querySelector(`[data-bal="${i}"]`).value) })),
+    to: $('to').value,
+    cc: $('cc').value,
+    subject: $('subject').value,
+  };
+}
+
+async function refreshPreview(quiet) {
+  try {
+    const { email } = await api('/api/draft', { method: 'POST', body: JSON.stringify({ ...edited(), preview: true }) });
+    setPreview(email);
+  } catch (e) {
+    if (!quiet) show(null, esc(e.message), 'err');
+  }
+}
+function schedulePreview() { clearTimeout(previewTimer); previewTimer = setTimeout(() => refreshPreview(true), 500); }
+
+$('fetch').onclick = async () => {
+  busy($('fetch'), true);
+  show(null, '');
+  try {
+    const data = await api(`/api/status?client=${encodeURIComponent($('client').value)}`);
+    fill(data);
+    if (data.warnings.length) show(null, data.warnings.map(esc).join('<br>'), 'warn');
+    toast('Figures loaded from QuickBooks. Check them, then create the draft.');
+  } catch (e) {
+    show(null, esc(e.message), 'err');
+  } finally {
+    busy($('fetch'), false);
+  }
+};
+
+$('refresh').onclick = () => refreshPreview(false);
+
+$('draft').onclick = async () => {
+  busy($('draft'), true);
+  try {
+    const { email } = await api('/api/draft', { method: 'POST', body: JSON.stringify(edited()) });
+    setPreview(email);
+    step(4);
+    $('st3').classList.add('done');
+    show(null, 'Draft saved in Gmail. Open Gmail → Drafts to review and send it.', 'ok');
+    toast('Draft saved in Gmail. Open Drafts to review and send it.');
+  } catch (e) {
+    show(null, esc(e.message), 'err');
+    toast(e.message, 'err');
+  } finally {
+    busy($('draft'), false);
+  }
+};
+
+$('loadAudit').onclick = async () => {
+  try {
+    const { entries, stored } = await api('/api/audit');
+    const fmt = (iso) => new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
+    const label = { login: 'Signed in', logout: 'Signed out', login_denied: 'Sign-in refused', fetch: 'Fetched from QuickBooks', fetch_failed: 'Fetch failed',
+      draft_created: 'Created Gmail draft', draft_failed: 'Scheduled draft failed', quickbooks_connected: 'Connected QuickBooks', gmail_connected: 'Connected Gmail' };
+    const tone = (a) => (/denied|failed/.test(a) ? 'bad' : /draft_created|connected/.test(a) ? 'ok' : '');
+    $('audit').innerHTML = entries.length
+      ? entries.map((e) => `<li><span class="pt ${tone(e.action)}"></span><div>
+          <div class="what">${esc(label[e.action] || e.action)}${e.subject ? ` · ${esc(e.subject)}` : ''}</div>
+          <div class="meta">${esc(e.email)} · ${esc(fmt(e.at))}${e.to ? ` · to ${esc(e.to.join(', '))}` : ''}${e.error ? ` · ${esc(e.error)}` : ''}</div></div></li>`).join('')
+      : `<li><span></span><div class="meta">${stored ? 'No activity yet.' : 'Activity is only kept once Upstash Redis (KV) is connected. Until then it is in the Vercel logs.'}</div></li>`;
+    $('auditBox').classList.remove('hidden');
+    $('loadAudit').textContent = 'Refresh';
+  } catch (e) { show(null, esc(e.message), 'err'); }
+};
+
+start();
+</script>
+</body>
+</html>
