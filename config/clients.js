@@ -5,6 +5,8 @@
 // ("Payment Processor Clearing Accounts:Sezzle Clearing Account") if the
 // short name is used more than once.
 //
+// Rows are numbered 1, 2, 3... in the order listed below.
+//
 // Task types:
 //   lastTxnDate    -> date of the latest transaction posted to the account(s)
 //                     up to today ("how far is it updated")
@@ -45,14 +47,14 @@ export default {
         combine: 'min',
       },
       {
-        no: 4,
+        no: 3,
         label: 'Bank Reconciliation',
         type: 'lastReconciled',
         reconRule: 'monthEnd',
         accounts: ['LXP First Citizen 8579', 'LXP First Citizen 8740'],
         combine: 'min',
       },
-      { no: 5, label: 'First Citizen Clearing', type: 'lastTxnDate', accounts: ['First Citizen Clearing Account'] },
+      { no: 4, label: 'First Citizen Clearing', type: 'lastTxnDate', accounts: ['First Citizen Clearing Account'] },
     ],
     balances: [
       { label: 'First Citizen Clearing', account: 'First Citizen Clearing Account' },
