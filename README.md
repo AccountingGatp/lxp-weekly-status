@@ -68,11 +68,13 @@ In Vercel: **Add New → Project → import the repo**. Framework preset: **Othe
 Add the environment variables from `.env.example`, then deploy.
 
 ### 5. Sign in and connect once
-Set `ALLOWED_EMAILS`, `ADMIN_EMAILS` and `SESSION_SECRET` (see `.env.example`). Open your deployment,
-click **Sign in with Google** as an admin, then:
-- **Connect QuickBooks**: sign in and pick *LXP Enterprises, LLC*. The page shows the company id. Put it in
-  `QB_REALM_ID_LXP` and redeploy.
-- **Connect Gmail**: sign in as the account that sends the status email.
+Set `ALLOWED_EMAILS`, `ADMIN_EMAILS` and `SESSION_SECRET` (see `.env.example`). Open your deployment and
+click **Sign in with Google** as an admin. The **Connections** panel at the top shows each service:
+- **QuickBooks Online → Connect**: sign in to Intuit, pick *LXP Enterprises, LLC*, and you're brought back to the
+  app. The card shows the connected company. If it's the wrong one you get a warning; click **Reconnect**.
+  The company is remembered in the database, so no `QB_REALM_ID_LXP` variable is needed.
+- **Gmail → Connect**: sign in as the account that sends the status email. The card shows which account it is.
+- **Reconnect / Disconnect** are always there for admins. Team members see the status only.
 
 ### 6. Use it
 - **Fetch from QuickBooks**: shows each date, which account it came from, and the balances. Edit anything that looks off,

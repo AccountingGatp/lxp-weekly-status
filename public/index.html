@@ -65,6 +65,8 @@
     background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
 
   .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; font-weight: 600; transition: background .15s, transform .1s, box-shadow .15s; }
+  a.btn { text-decoration: none; color: inherit; }
+  a.btn.primary { color: var(--brand-ink); }
   .btn:hover { background: var(--soft); }
   .btn:active { transform: translateY(1px); }
   .btn.primary { border: 0; color: var(--brand-ink); background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: 0 6px 16px rgba(79,70,229,.28); }
@@ -160,7 +162,24 @@
   .timeline .what { font-weight: 600; }
   .timeline .meta { color: var(--muted); font-size: 12px; }
 
-  @media (max-width: 920px) { .two { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(2, 1fr); } }
+  .conns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+  .conn { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px; display: flex; gap: 14px; align-items: flex-start; }
+  .conn .ico { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; color: #fff; }
+  .conn .ico.qb { background: linear-gradient(135deg, #10b981, #059669); }
+  .conn .ico.gm { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+  .conn .body { flex: 1; min-width: 0; }
+  .conn .title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 700; }
+  .conn .main { margin-top: 4px; font-weight: 600; overflow-wrap: anywhere; }
+  .conn .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .conn .warnline { color: var(--warn); background: var(--warn-bg); border-radius: 8px; padding: 6px 10px; font-size: 12px; margin-top: 8px; }
+  .conn .btns { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .btn.sm { padding: 7px 12px; font-size: 13px; border-radius: 8px; }
+  .btn.danger { color: var(--bad); }
+  .btn.danger.confirm { background: var(--bad); color: #fff; border-color: var(--bad); }
+  .chip.off { color: var(--muted); background: var(--soft); }
+  .skel { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--soft), var(--line), var(--soft)); background-size: 200% 100%; animation: sk 1.2s infinite; }
+  @keyframes sk { to { background-position: -200% 0; } }
+  @media (max-width: 920px) { .two, .conns { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 680px) {
     #tasks thead { display: none; }
     #tasks tr { display: grid; grid-template-columns: 40px 1fr; gap: 6px 10px; padding: 12px 0; border-top: 1px solid var(--line); }
@@ -184,6 +203,7 @@
   <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></symbol>
   <symbol id="i-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v5c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M15 11.5c3.1.2 6 1.4 6 2.9v3.6c0 1.7-2.7 3-6 3-1.8 0-3.4-.4-4.5-1"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7h7M9 11h5"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
 </svg>
 
@@ -204,10 +224,6 @@
     <div class="top-in">
       <div class="brand"><div class="logo"><svg width="18" height="18"><use href="#i-logo"/></svg></div>Weekly Work Status</div>
       <div class="spacer"></div>
-      <nav class="links">
-        <a class="link admin hidden" href="/api/qb/connect">Connect QuickBooks</a>
-        <a class="link admin hidden" href="/api/google/connect">Connect Gmail</a>
-      </nav>
       <div class="user">
         <div class="avatar" id="avatar">?</div>
         <div class="who"><span id="who"></span><small id="role"></small></div>
@@ -232,6 +248,11 @@
       <div class="step on" id="st1"><b>1</b>Fetch</div>
       <div class="step" id="st2"><b>2</b>Review</div>
       <div class="step" id="st3"><b>3</b>Save draft</div>
+    </div>
+
+    <div class="conns" id="conns">
+      <div class="conn"><div class="ico qb"><svg width="20" height="20"><use href="#i-book"/></svg></div><div class="body"><div class="title">QuickBooks Online</div><div class="skel" style="width:70%;margin-top:10px"></div></div></div>
+      <div class="conn"><div class="ico gm"><svg width="20" height="20"><use href="#i-mail"/></svg></div><div class="body"><div class="title">Gmail</div><div class="skel" style="width:60%;margin-top:10px"></div></div></div>
     </div>
 
     <div id="msg" class="notes"></div>
@@ -309,6 +330,8 @@
 <script>
 const $ = (id) => document.getElementById(id);
 let current = null;
+let me = null;
+let conns = null;
 let previewTimer = null;
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -347,8 +370,82 @@ async function api(path, opts = {}) {
   return j;
 }
 
+const when = (iso) => iso ? new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) : '';
+
+function connCard(kind, c) {
+  const isQb = kind === 'quickbooks';
+  const name = isQb ? 'QuickBooks Online' : 'Gmail';
+  const icon = isQb ? '<div class="ico qb"><svg width="20" height="20"><use href="#i-book"/></svg></div>' : '<div class="ico gm"><svg width="20" height="20"><use href="#i-mail"/></svg></div>';
+  const chip = c.connected ? '<span class="chip ok">Connected</span>' : '<span class="chip off">Not connected</span>';
+  let main = '', sub = '', warn = '';
+  if (c.connected) {
+    main = isQb ? esc(c.companyName || `Company ${c.realmId}`) : esc(c.email || 'Connected Gmail account');
+    const bits = [];
+    if (isQb && c.companyName) bits.push(`Company id ${esc(c.realmId)}`);
+    if (c.connectedBy) bits.push(`by ${esc(c.connectedBy)}`);
+    if (c.at) bits.push(esc(when(c.at)));
+    if (c.source === 'env') bits.push('from Vercel environment variables');
+    sub = bits.join(' · ');
+    if (isQb && c.mismatch) warn = `This is not ${esc(c.expectedName)}. Click Reconnect and choose the right company.`;
+    if (!isQb) sub = (sub ? sub + ' · ' : '') + 'Drafts are saved in this account';
+  } else {
+    main = isQb ? `Connect to read ${esc(c.expectedName)}'s books` : 'Connect the Gmail account that sends the status email';
+    sub = me.admin ? 'You will sign in, approve access, and come straight back here.' : 'Ask an admin to connect it.';
+  }
+  const href = isQb ? `/api/qb/connect?client=${encodeURIComponent($('client').value)}` : '/api/google/connect';
+  const btns = me.admin
+    ? `<div class="btns">
+         <a class="btn sm ${c.connected ? '' : 'primary'}" href="${href}">${c.connected ? 'Reconnect' : 'Connect'}</a>
+         ${c.connected && c.source === 'app' ? `<button class="btn sm danger" data-disconnect="${kind}">Disconnect</button>` : ''}
+       </div>`
+    : '';
+  return `<div class="conn">${icon}<div class="body">
+    <div class="title">${name} ${chip}</div>
+    <div class="main">${main}</div>${sub ? `<div class="sub">${sub}</div>` : ''}
+    ${warn ? `<div class="warnline">${warn}</div>` : ''}${btns}</div></div>`;
+}
+
+function renderConns() {
+  $('conns').innerHTML = connCard('quickbooks', conns.quickbooks) + connCard('gmail', conns.gmail);
+  document.querySelectorAll('[data-disconnect]').forEach((b) => {
+    b.onclick = async () => {
+      if (!b.classList.contains('confirm')) {
+        b.classList.add('confirm');
+        b.textContent = 'Click again to disconnect';
+        setTimeout(() => { if (b.isConnected) { b.classList.remove('confirm'); b.textContent = 'Disconnect'; } }, 4000);
+        return;
+      }
+      b.disabled = true;
+      try {
+        conns = await api('/api/connections', { method: 'POST', body: JSON.stringify({ action: 'disconnect', service: b.dataset.disconnect, client: $('client').value }) });
+        renderConns();
+        toast(`${b.dataset.disconnect === 'gmail' ? 'Gmail' : 'QuickBooks'} disconnected.`);
+      } catch (e) { show(null, esc(e.message), 'err'); b.disabled = false; }
+    };
+  });
+}
+
+async function loadConns() {
+  try {
+    conns = await api(`/api/connections?client=${encodeURIComponent($('client').value)}`);
+    renderConns();
+    if (!conns.database) show(null, 'No database is connected, so connections can\'t be saved. Connect Neon in Vercel → Storage, then redeploy.', 'warn');
+  } catch (e) { show(null, esc(e.message), 'err'); }
+}
+
+// Coming back from QuickBooks/Google: show the result, then tidy the address bar.
+function readReturn() {
+  const p = new URLSearchParams(location.search);
+  const ok = p.get('connected');
+  const err = p.get('connect_error');
+  if (p.get('client')) $('client').value = p.get('client');
+  if (ok) toast(ok === 'gmail' ? 'Gmail connected. Drafts will be saved in this account.' : 'QuickBooks connected.');
+  if (err) { show(null, esc(err), 'err'); toast(err, 'err'); }
+  if (ok || err) history.replaceState(null, '', '/');
+}
+
 async function start() {
-  const me = await fetch('/api/auth/me', { credentials: 'same-origin' }).then((r) => r.json());
+  me = await fetch('/api/auth/me', { credentials: 'same-origin' }).then((r) => r.json());
   if (!me.signedIn) { $('login').classList.remove('hidden'); return; }
   $('app').classList.remove('hidden');
   $('who').textContent = me.email;
@@ -358,7 +455,9 @@ async function start() {
   $('hello').textContent = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   $('client').innerHTML = me.clients.map((c) => `<option value="${esc(c.key)}">${esc(c.name)}</option>`).join('');
   if (me.admin) document.querySelectorAll('.admin').forEach((el) => el.classList.remove('hidden'));
-  if (!me.kvStore) show(null, 'No database is connected. QuickBooks connections will expire and activity is not saved. Connect Neon in Vercel → Storage.', 'warn');
+  readReturn();
+  await loadConns();
+  $('client').onchange = () => { loadConns(); $('editor').classList.add('hidden'); $('emptyState').classList.remove('hidden'); step(1); };
 }
 
 function freshness(date, asOf) {
@@ -447,6 +546,10 @@ async function refreshPreview(quiet) {
 function schedulePreview() { clearTimeout(previewTimer); previewTimer = setTimeout(() => refreshPreview(true), 500); }
 
 $('fetch').onclick = async () => {
+  if (conns && !conns.quickbooks.connected) {
+    show(null, me.admin ? 'QuickBooks isn\'t connected yet. Click <b>Connect</b> on the QuickBooks card above.' : 'QuickBooks isn\'t connected yet. Ask an admin to connect it.', 'warn');
+    return;
+  }
   busy($('fetch'), true);
   show(null, '');
   try {
@@ -464,6 +567,10 @@ $('fetch').onclick = async () => {
 $('refresh').onclick = () => refreshPreview(false);
 
 $('draft').onclick = async () => {
+  if (conns && !conns.gmail.connected) {
+    show(null, me.admin ? 'Gmail isn\'t connected yet. Click <b>Connect</b> on the Gmail card above.' : 'Gmail isn\'t connected yet. Ask an admin to connect it.', 'warn');
+    return;
+  }
   busy($('draft'), true);
   try {
     const { email } = await api('/api/draft', { method: 'POST', body: JSON.stringify(edited()) });
@@ -485,11 +592,12 @@ $('loadAudit').onclick = async () => {
     const { entries, stored } = await api('/api/audit');
     const fmt = (iso) => new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
     const label = { login: 'Signed in', logout: 'Signed out', login_denied: 'Sign-in refused', fetch: 'Fetched from QuickBooks', fetch_failed: 'Fetch failed',
-      draft_created: 'Created Gmail draft', draft_failed: 'Scheduled draft failed', quickbooks_connected: 'Connected QuickBooks', gmail_connected: 'Connected Gmail' };
-    const tone = (a) => (/denied|failed/.test(a) ? 'bad' : /draft_created|connected/.test(a) ? 'ok' : '');
+      draft_created: 'Created Gmail draft', draft_failed: 'Scheduled draft failed', quickbooks_connected: 'Connected QuickBooks', gmail_connected: 'Connected Gmail',
+      quickbooks_disconnected: 'Disconnected QuickBooks', gmail_disconnected: 'Disconnected Gmail' };
+    const tone = (a) => (/denied|failed|disconnected/.test(a) ? 'bad' : /draft_created|connected/.test(a) ? 'ok' : '');
     $('audit').innerHTML = entries.length
       ? entries.map((e) => `<li><span class="pt ${tone(e.action)}"></span><div>
-          <div class="what">${esc(label[e.action] || e.action)}${e.subject ? ` · ${esc(e.subject)}` : ''}</div>
+          <div class="what">${esc(label[e.action] || e.action)}${e.subject ? ` · ${esc(e.subject)}` : ''}${e.company ? ` · ${esc(e.company)}` : ''}${e.account ? ` · ${esc(e.account)}` : ''}</div>
           <div class="meta">${esc(e.email)} · ${esc(fmt(e.at))}${e.to ? ` · to ${esc(e.to.join(', '))}` : ''}${e.error ? ` · ${esc(e.error)}` : ''}</div></div></li>`).join('')
       : `<li><span></span><div class="meta">${stored ? 'No activity yet.' : 'Activity is only kept once a database (Neon) is connected. Until then it is in the Vercel logs.'}</div></li>`;
     $('auditBox').classList.remove('hidden');

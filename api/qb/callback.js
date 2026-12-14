@@ -1,27 +1,55 @@
+// Intuit sends the admin back here. Saves the login and which company was
+// picked for this client, then returns to the app.
 import { readState, baseUrl, currentUser, isAdmin } from '../../lib/auth.js';
-import { exchangeCode } from '../../lib/qbo.js';
-import { page, esc } from '../../lib/page.js';
+import { exchangeCode, qboClient } from '../../lib/qbo.js';
+import { saveQbConnection } from '../../lib/connections.js';
+import { getClient } from '../../lib/build-config.js';
 import { audit } from '../../lib/store.js';
+import { backToApp } from '../../lib/redirect.js';
+import { page, esc } from '../../lib/page.js';
 
 export default async function handler(req, res) {
   const { code, realmId, state, error } = req.query;
-  if (error) return page(res, 400, 'QuickBooks connection cancelled', `<p>${esc(error)}</p>`);
+  if (error) {
+    return backToApp(res, {
+      connect_error: error === 'access_denied' ? 'QuickBooks connection was cancelled.' : `QuickBooks: ${error}`,
+    });
+  }
   const user = currentUser(req);
-  if (!user || !isAdmin(user)) return page(res, 403, 'Admins only', '<p>Sign in as an admin and try again.</p>');
-  if (!readState(state, 'qb')) return page(res, 400, 'Link expired', '<p>Start again from the app page.</p>');
+  if (!user || !isAdmin(user)) return backToApp(res, { connect_error: 'Only an admin can connect QuickBooks.' });
+  const st = readState(state, 'qb');
+  if (!st) return backToApp(res, { connect_error: 'The connection link expired. Please click Connect again.' });
+  if (!code || !realmId) return backToApp(res, { connect_error: 'QuickBooks did not return a company. Please try again.' });
+
+  const clientKey = st.client;
   try {
+    getClient(clientKey);
     const { tokens, saved } = await exchangeCode(code, `${baseUrl(req)}/api/qb/callback`, realmId);
-    await audit(user, 'quickbooks_connected', { realmId });
-    const body = saved
-      ? `<p>Connected. The token is saved and will refresh itself.</p>`
-      : `<p><b>No database is connected</b>, so the token couldn't be saved. Connect Neon in Vercel (recommended), or copy this into the <code>QB_REFRESH_TOKEN</code> environment variable. QuickBooks replaces it regularly, so this only works for a short time without the store.</p><pre>${esc(tokens.refresh_token)}</pre>`;
-    page(
-      res,
-      200,
-      'QuickBooks connected',
-      `${body}<p>Company id (realmId): <code>${esc(realmId)}</code>. Set it as <code>QB_REALM_ID_LXP</code> (or the variable named for this client in config/clients.js), then redeploy.</p><p><a href="/">Back to the app</a></p>`,
-    );
+
+    if (!saved) {
+      // No database: the only option is to copy values into Vercel by hand.
+      return page(
+        res,
+        200,
+        'QuickBooks connected, but not saved',
+        `<p><b>No database is connected</b>, so this connection can't be remembered. Connect Neon in Vercel → Storage (recommended), then connect again.</p>
+         <p>Or set these environment variables and redeploy (the token expires quickly):</p>
+         <pre>${esc(getClient(clientKey).realmIdEnv)}=${esc(realmId)}\nQB_REFRESH_TOKEN=${esc(tokens.refresh_token)}</pre>
+         <p><a href="/">Back to the app</a></p>`,
+      );
+    }
+
+    let companyName = null;
+    try {
+      companyName = (await qboClient(realmId, tokens.access_token).companyInfo()).CompanyInfo?.CompanyName || null;
+    } catch (err) {
+      console.error('companyinfo lookup failed', err.message);
+    }
+    await saveQbConnection(clientKey, { realmId, companyName, connectedBy: user, at: new Date().toISOString() });
+    await audit(user, 'quickbooks_connected', { client: clientKey, realmId, company: companyName });
+    backToApp(res, { connected: 'quickbooks', client: clientKey });
   } catch (err) {
-    page(res, 500, 'QuickBooks connection failed', `<p>${esc(err.message)}</p>`);
+    console.error(err);
+    backToApp(res, { connect_error: `QuickBooks: ${err.message}` });
   }
 }

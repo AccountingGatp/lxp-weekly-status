@@ -104,9 +104,10 @@ test('requireUser: 401 signed out, 403 non-admin, 415 non-JSON POST', () => {
 
 test('OAuth state is bound to its purpose', () => {
   const s = makeState('login');
-  assert.equal(readState(s, 'login'), true);
-  assert.equal(readState(s, 'qb'), false);
-  assert.equal(readState('nonsense', 'login'), false);
+  assert.ok(readState(s, 'login'));
+  assert.equal(readState(s, 'qb'), null);
+  assert.equal(readState('nonsense', 'login'), null);
+  assert.equal(readState(makeState('qb', { client: 'lxp' }), 'qb').client, 'lxp');
 });
 
 function idToken(claims) {
@@ -157,7 +158,8 @@ test('protected endpoints refuse anonymous and non-admin callers', async () => {
   assert.equal(admin.code, 302);
   assert.match(admin.headers.location, /^https:\/\/appcenter\.intuit\.com\//);
   const cb = await run('../api/qb/callback.js', req({ query: { code: 'c', realmId: '1', state: makeState('qb') } }));
-  assert.equal(cb.code, 403); // callback also needs a signed-in admin
+  assert.equal(cb.code, 302); // callback also needs a signed-in admin: sent back to the app with a message
+  assert.match(new URL(cb.headers.location, 'https://x').searchParams.get('connect_error'), /Only an admin/);
   assert.equal((await run('../api/cron.js', req())).code, 401);
   const me = await run('../api/auth/me.js', req());
   assert.deepEqual(me.body, { signedIn: false });
