@@ -5,18 +5,8 @@
 // ("Payment Processor Clearing Accounts:Sezzle Clearing Account") if the
 // short name is used more than once.
 //
-// Rows are numbered 1, 2, 3... in the order listed below.
-//
-// Task types:
-//   lastTxnDate    -> date of the latest transaction posted to the account(s)
-//                     up to today ("how far is it updated")
-//                     positiveOnly: true -> only the latest POSITIVE amount counts
-//                     (clearing accounts: ignore payouts to the bank)
-//   lastReconciled -> latest reconciled transaction in the account(s);
-//                     reconRule "monthEnd" reports the end of that month
-//                     (statement end), "txnDate" reports the transaction date
-// combine (for several accounts): "min" = the date all of them are done till
-// (safe default), "max" = the most recent of them.
+// Rows are numbered 1, 2, 3... automatically in the order shown.
+// Several accounts in one row: the date reported is the one ALL of them are done till.
 
 export default {
   lxp: {
@@ -39,41 +29,22 @@ export default {
       closing: 'Thank you,',
       signature: 'Pooja Kasera',
     },
+    // DEFAULT rows only. Once someone changes them on the page ("What goes in
+    // the email"), the saved choice in the database is used instead.
+    // rule: "positive"   = last positive entry (clearing accounts; payouts ignored)
+    //       "last"       = last entry of any kind
+    //       "reconciled" = last reconciled transaction, reported as that month's end
     tasks: [
-      {
-        no: 1,
-        label: 'Sezzle Payment Clearing',
-        type: 'lastTxnDate',
-        positiveOnly: true,
-        accounts: ['Sezzle Clearing Account'],
-      },
-      {
-        no: 2,
-        label: 'Bank Updation',
-        type: 'lastTxnDate',
-        // Most activity runs through 8740, so its latest categorized
-        // transaction is the "updated till" date (Banking -> Categorized tab).
-        accounts: ['LXP First Citizen 8740'],
-      },
-      {
-        no: 3,
-        label: 'Bank Reconciliation',
-        type: 'lastReconciled',
-        reconRule: 'monthEnd',
-        accounts: ['LXP First Citizen 8579', 'LXP First Citizen 8740'],
-        combine: 'min',
-      },
-      {
-        no: 4,
-        label: 'First Citizen Clearing',
-        type: 'lastTxnDate',
-        positiveOnly: true,
-        accounts: ['First Citizen Clearing Account'],
-      },
+      { label: 'Sezzle Payment Clearing', rule: 'positive', accounts: ['Sezzle Clearing Account'] },
+      { label: 'Bank Updation', rule: 'last', accounts: ['LXP First Citizen 8740'] },
+      { label: 'Bank Reconciliation', rule: 'reconciled', accounts: ['LXP First Citizen 8579', 'LXP First Citizen 8740'] },
+      { label: 'First Citizen Clearing', rule: 'positive', accounts: ['First Citizen Clearing Account'] },
+      { label: 'Onyx Payment Clearing', rule: 'positive', accounts: ['Onyx Clearing Account'] },
     ],
     balances: [
       { label: 'First Citizen Clearing', account: 'First Citizen Clearing Account' },
       { label: 'Sezzle', account: 'Sezzle Clearing Account' },
+      { label: 'Onyx', account: 'Onyx Clearing Account' },
       { label: 'Undeposited fund', account: 'Undeposited Funds' },
     ],
   },

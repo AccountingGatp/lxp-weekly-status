@@ -48,11 +48,23 @@ test('builds the LXP status from QuickBooks data', async () => {
   assert.equal(byLabel['Sezzle Payment Clearing'], '2026-12-10');
   assert.equal(byLabel['Bank Updation'], '2026-12-10'); // latest transaction in First Citizen 8740 only
   assert.equal(byLabel['Bank Reconciliation'], '2026-10-31'); // last reconciled txn in Oct -> statement end
+  assert.equal(byLabel['Onyx Payment Clearing'], '2026-12-09'); // last positive Onyx entry
+  assert.deepEqual(
+    data.tasks.map((t) => [t.no, t.label]),
+    [
+      [1, 'Sezzle Payment Clearing'],
+      [2, 'Bank Updation'],
+      [3, 'Bank Reconciliation'],
+      [4, 'First Citizen Clearing'],
+      [5, 'Onyx Payment Clearing'],
+    ],
+  );
   assert.deepEqual(
     data.balances.map((b) => [b.label, b.amount]),
     [
       ['First Citizen Clearing', 0],
       ['Sezzle', 2220.16],
+      ['Onyx', -105632.37],
       ['Undeposited fund', 45682.41],
     ],
   );

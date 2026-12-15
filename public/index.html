@@ -179,6 +179,60 @@
   .chip.off { color: var(--muted); background: var(--soft); }
   .skel { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--soft), var(--line), var(--soft)); background-size: 200% 100%; animation: sk 1.2s infinite; }
   @keyframes sk { to { background-position: -200% 0; } }
+
+  /* ---------- sections ---------- */
+  .sec { margin-bottom: 28px; }
+  .sec-h { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+  .sec-h .n { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; margin-top: 1px; display: grid; place-items: center; font-weight: 700; font-size: 13px; color: #fff; background: linear-gradient(135deg, var(--brand), var(--brand-2)); }
+  .sec-h h2 { margin: 0; font-size: 17px; letter-spacing: -.01em; }
+  .sec-h p { margin: 2px 0 0; color: var(--muted); font-size: 13px; max-width: 720px; }
+  .sec-act { margin-left: auto; flex-shrink: 0; }
+  .client-pick { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 600; }
+  .fetch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; flex-wrap: wrap; }
+  .fetch-txt { color: var(--muted); }
+  .fetch-txt b { color: var(--ink); }
+  .btn.lg { padding: 13px 22px; font-size: 15px; border-radius: 12px; }
+
+  /* summary of saved rows */
+  .sum { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-top: 10px; }
+  .sum-h { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+  .sum ol, .sum ul { margin: 0; padding-left: 22px; }
+  .sum li { padding: 5px 0; }
+  .sum li span { display: block; color: var(--muted); font-size: 12px; }
+  .sum-foot { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; color: var(--muted); font-size: 12px; }
+
+  /* settings editor */
+  .ed-h { display: flex; align-items: baseline; gap: 8px; font-weight: 700; margin: 14px 0 4px; }
+  .ed-h small { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .ed-cols { display: grid; gap: 10px; color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 8px 0 4px; }
+  .ed-row { display: grid; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .ed-t { grid-template-columns: 34px minmax(150px, 1fr) minmax(220px, 1.6fr) minmax(190px, 1fr) 104px; }
+  .ed-b { grid-template-columns: 34px minmax(150px, 1fr) minmax(240px, 2.6fr) 104px; }
+  .ed-row.off > :not(.sw):not(.mv) { opacity: .45; }
+  .ed input[type=text], .ed select { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+  .sw { display: grid; place-items: center; }
+  .sw input { width: 18px; height: 18px; accent-color: var(--brand); cursor: pointer; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .achip { display: inline-flex; align-items: center; gap: 2px; padding: 3px 4px 3px 10px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); font-size: 12px; font-weight: 600; max-width: 100%; }
+  .achip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .achip button { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 15px; line-height: 1; padding: 0 5px; }
+  .chips select, .chips input { width: auto !important; min-width: 150px; flex: 1; font-size: 12px; padding: 5px 8px !important; }
+  .mv { display: flex; gap: 4px; justify-content: flex-end; }
+  .iconbtn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); cursor: pointer; display: grid; place-items: center; font-size: 14px; }
+  .iconbtn:hover { color: var(--ink); background: var(--soft); }
+  .iconbtn:disabled { opacity: .35; cursor: default; }
+  .iconbtn.del:hover { color: var(--bad); }
+  .add-row { margin-top: 8px; }
+  .ed-foot { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--line); margin-top: 16px; padding-top: 14px; }
+  .ed-foot .spacer { flex: 1; }
+  .hintline { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  @media (max-width: 860px) {
+    .ed-cols { display: none; }
+    .ed-t, .ed-b { grid-template-columns: 34px 1fr; }
+    .ed-t > :nth-child(n+3), .ed-b > :nth-child(n+3) { grid-column: 2; }
+    .mv { justify-content: flex-start; }
+    .sum { grid-template-columns: 1fr; }
+  }
   @media (max-width: 920px) { .two, .conns { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 680px) {
     #tasks thead { display: none; }
@@ -236,38 +290,38 @@
     <div class="hero">
       <div>
         <h1 id="hello">Weekly status</h1>
-        <p>Fetch the latest figures, check them, then save the email to Gmail drafts.</p>
+        <p>Builds the weekly status email from QuickBooks and saves it as a Gmail draft. Nothing is ever sent automatically.</p>
       </div>
-      <div class="actions">
-        <select id="client" aria-label="Client"></select>
-        <button class="btn primary" id="fetch"><span class="spin"></span><svg class="ic" width="16" height="16"><use href="#i-refresh"/></svg>Fetch from QuickBooks</button>
-      </div>
-    </div>
-
-    <div class="steps">
-      <div class="step on" id="st1"><b>1</b>Fetch</div>
-      <div class="step" id="st2"><b>2</b>Review</div>
-      <div class="step" id="st3"><b>3</b>Save draft</div>
-    </div>
-
-    <div class="conns" id="conns">
-      <div class="conn"><div class="ico qb"><svg width="20" height="20"><use href="#i-book"/></svg></div><div class="body"><div class="title">QuickBooks Online</div><div class="skel" style="width:70%;margin-top:10px"></div></div></div>
-      <div class="conn"><div class="ico gm"><svg width="20" height="20"><use href="#i-mail"/></svg></div><div class="body"><div class="title">Gmail</div><div class="skel" style="width:60%;margin-top:10px"></div></div></div>
+      <label class="client-pick hidden" id="clientPick">Client <select id="client" aria-label="Client"></select></label>
     </div>
 
     <div id="msg" class="notes"></div>
 
-    <div class="card" id="emptyState">
-      <div class="empty">
-        <div class="logo"><svg width="26" height="26"><use href="#i-refresh"/></svg></div>
-        <h3>Nothing loaded yet</h3>
-        <div>Pick the client and click <b>Fetch from QuickBooks</b>. Nothing is sent: you get a draft to review.</div>
+    <section class="sec">
+      <div class="sec-h"><span class="n">1</span><div><h2>Connections</h2><p>QuickBooks is where the figures come from; Gmail is where the draft is saved. Both should say <b>Connected</b>.</p></div></div>
+      <div class="conns" id="conns">
+        <div class="conn"><div class="ico qb"><svg width="20" height="20"><use href="#i-book"/></svg></div><div class="body"><div class="title">QuickBooks Online</div><div class="skel" style="width:70%;margin-top:10px"></div></div></div>
+        <div class="conn"><div class="ico gm"><svg width="20" height="20"><use href="#i-mail"/></svg></div><div class="body"><div class="title">Gmail</div><div class="skel" style="width:60%;margin-top:10px"></div></div></div>
       </div>
-    </div>
+    </section>
 
-    <div id="editor" class="hidden">
+    <section class="sec">
+      <div class="sec-h"><span class="n">2</span><div><h2>What goes in the email</h2><p>Pick the rows and QuickBooks accounts. Your choice is saved and used every week, including the automatic Friday draft, until you change it.</p></div>
+        <div class="sec-act"><button class="btn sm" id="editSettings">Change</button></div></div>
+      <div class="card"><div class="card-b" id="settingsBody"><div class="skel" style="width:60%;margin:14px 0"></div><div class="skel" style="width:40%"></div></div></div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-h"><span class="n">3</span><div><h2>Get this week's figures</h2><p>Reads QuickBooks as of today using the rows above. You can check and correct everything before a draft is made.</p></div></div>
+      <div class="card"><div class="fetch-row">
+        <div class="fetch-txt" id="fetchTxt">Ready when you are.</div>
+        <button class="btn primary lg" id="fetch"><span class="spin"></span><svg class="ic" width="16" height="16"><use href="#i-refresh"/></svg>Fetch from QuickBooks</button>
+      </div></div>
+    </section>
+
+    <section class="sec hidden" id="editor">
+      <div class="sec-h"><span class="n">4</span><div><h2>Check the figures</h2><p>Correct any date or amount if needed. The status shows how far behind each task is compared with the "as of" date.</p></div></div>
       <div class="stats" id="stats"></div>
-
       <div class="two">
         <div>
           <div class="card">
@@ -280,6 +334,8 @@
             </div>
           </div>
 
+        </div>
+        <div>
           <div class="card">
             <div class="card-h"><h2><svg width="16" height="16"><use href="#i-coins"/></svg>Clearing accounts</h2>
               <label class="asof">Balance as of <input type="date" id="asOf"></label></div>
@@ -291,7 +347,12 @@
             </div>
           </div>
         </div>
+      </div>
+    </section>
 
+    <section class="sec hidden" id="emailSec">
+      <div class="sec-h"><span class="n">5</span><div><h2>Save the email as a draft</h2><p>Check who it goes to and the preview, then create the draft. Open Gmail → Drafts to send it.</p></div></div>
+      <div class="two">
         <div>
           <div class="card">
             <div class="card-h"><h2><svg width="16" height="16"><use href="#i-mail"/></svg>Email</h2><span class="hint">Preview updates as you edit</span></div>
@@ -306,6 +367,8 @@
             </div>
           </div>
 
+        </div>
+        <div>
           <div class="mail">
             <div class="mail-h">
               <div class="subj" id="pvSubject"></div>
@@ -316,7 +379,7 @@
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
     <div class="card admin hidden" style="margin-top:18px">
       <div class="card-h"><h2><svg width="16" height="16"><use href="#i-clock"/></svg>Recent activity</h2><button class="btn" id="loadAudit">Show</button></div>
@@ -354,13 +417,7 @@ function toast(text, cls = 'ok') {
 $('toastX').onclick = () => $('toast').classList.remove('show');
 
 function busy(btn, on) { btn.disabled = on; btn.classList.toggle('busy', on); }
-function step(n) {
-  [1, 2, 3].forEach((i) => {
-    const el = $('st' + i);
-    el.classList.toggle('done', i < n);
-    el.classList.toggle('on', i === n);
-  });
-}
+function step() { /* sections replace the old step pills */ }
 
 async function api(path, opts = {}) {
   const r = await fetch(path, { ...opts, credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) } });
@@ -407,6 +464,7 @@ function connCard(kind, c) {
 
 function renderConns() {
   $('conns').innerHTML = connCard('quickbooks', conns.quickbooks) + connCard('gmail', conns.gmail);
+  updateFetchText();
   document.querySelectorAll('[data-disconnect]').forEach((b) => {
     b.onclick = async () => {
       if (!b.classList.contains('confirm')) {
@@ -457,7 +515,203 @@ async function start() {
   if (me.admin) document.querySelectorAll('.admin').forEach((el) => el.classList.remove('hidden'));
   readReturn();
   await loadConns();
-  $('client').onchange = () => { loadConns(); $('editor').classList.add('hidden'); $('emptyState').classList.remove('hidden'); step(1); };
+  if (me.clients.length > 1) $('clientPick').classList.remove('hidden');
+  await loadSettings();
+  $('client').onchange = async () => {
+    accountsList = null; editing = false; hideResults();
+    await Promise.all([loadConns(), loadSettings()]);
+  };
+}
+
+
+// ---------------- Section 2: what goes in the email ----------------
+let settings = null;      // saved (or standard) rows
+let draftS = null;        // copy being edited
+let editing = false;
+let accountsList = null;  // QuickBooks accounts for the pickers
+let accountsState = '';   // '', 'loading', 'error'
+
+const shortName = (n) => String(n || '').split(':').pop();
+const RULE_SHORT = { positive: 'last positive entry', last: 'last entry', reconciled: 'last reconciled month' };
+
+async function loadSettings() {
+  try {
+    settings = await api(`/api/settings?client=${encodeURIComponent($('client').value)}`);
+    renderSettings();
+    updateFetchText();
+  } catch (e) { show(null, esc(e.message), 'err'); }
+}
+
+function updateFetchText() {
+  if (!conns || !settings) return;
+  if (!conns.quickbooks.connected) { $('fetchTxt').innerHTML = 'Connect <b>QuickBooks</b> in section 1 first.'; return; }
+  const t = settings.tasks.filter((x) => x.enabled).length;
+  const b = settings.balances.filter((x) => x.enabled).length;
+  $('fetchTxt').innerHTML = `Will read <b>${t} task row${t === 1 ? '' : 's'}</b> and <b>${b} balance${b === 1 ? '' : 's'}</b> from QuickBooks as of today.`;
+}
+
+function hideResults() {
+  $('editor').classList.add('hidden');
+  $('emailSec').classList.add('hidden');
+  current = null;
+}
+
+function renderSettings() {
+  $('editSettings').classList.toggle('hidden', editing);
+  if (!editing) {
+    const t = settings.tasks.filter((x) => x.enabled);
+    const b = settings.balances.filter((x) => x.enabled);
+    const off = settings.tasks.length - t.length + settings.balances.length - b.length;
+    $('settingsBody').innerHTML = `
+      <div class="sum">
+        <div><div class="sum-h">Task rows · "Categorized / Completed till"</div>
+          <ol>${t.map((x) => `<li><b>${esc(x.label)}</b><span>${x.accounts.map((a) => esc(shortName(a))).join(' + ')} · ${esc(RULE_SHORT[x.rule] || x.rule)}</span></li>`).join('') || '<li class="hintline">None</li>'}</ol></div>
+        <div><div class="sum-h">Clearing account balances</div>
+          <ul>${b.map((x) => `<li><b>${esc(x.label)}</b><span>${esc(shortName(x.account))}</span></li>`).join('') || '<li class="hintline">None</li>'}</ul></div>
+      </div>
+      <div class="sum-foot">${settings.source === 'saved' ? `Saved by ${esc(settings.updatedBy)} · ${esc(when(settings.updatedAt))}` : 'Standard setup'}${off ? ` · ${off} row${off > 1 ? 's' : ''} turned off` : ''}</div>`;
+    return;
+  }
+  renderEditor();
+}
+
+function acctOptions(selected, { placeholder } = {}) {
+  const match = accountsList.find((a) => a.name === selected) || accountsList.find((a) => a.short === selected);
+  const groups = {};
+  accountsList.forEach((a) => { (groups[a.type || 'Other'] ||= []).push(a); });
+  const dup = (a) => accountsList.filter((x) => x.short === a.short).length > 1;
+  let html = placeholder ? `<option value="">${esc(placeholder)}</option>` : '';
+  if (selected && !match) html += `<option value="${esc(selected)}" selected>${esc(selected)} (not found in QuickBooks)</option>`;
+  for (const [type, list] of Object.entries(groups)) {
+    html += `<optgroup label="${esc(type)}">${list.map((a) => `<option value="${esc(a.name)}" ${match && match.name === a.name ? 'selected' : ''}>${esc(dup(a) ? a.name : a.short)}</option>`).join('')}</optgroup>`;
+  }
+  return html;
+}
+
+function renderEditor() {
+  const t = draftS.tasks;
+  const b = draftS.balances;
+  const pickers = Boolean(accountsList);
+  const ruleOpts = (v) => settings.rules.map((r) => `<option value="${esc(r.value)}" ${r.value === v ? 'selected' : ''}>${esc(r.label)}</option>`).join('');
+  const mv = (kind, i, n) => `<div class="mv">
+      <button class="iconbtn" title="Move up" data-${kind}-up="${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
+      <button class="iconbtn" title="Move down" data-${kind}-down="${i}" ${i === n - 1 ? 'disabled' : ''}>↓</button>
+      <button class="iconbtn del" title="Remove row" data-${kind}-del="${i}">✕</button></div>`;
+  const note = accountsState === 'loading' ? 'Loading your QuickBooks accounts…'
+    : !pickers ? 'Connect QuickBooks to pick accounts from a list. Until then, type the exact QuickBooks account name.' : '';
+  $('settingsBody').innerHTML = `<div class="ed">
+    ${note ? `<div class="hintline">${esc(note)}</div>` : ''}
+    <div class="ed-h">Task rows <small>shown as 1, 2, 3… in this order · untick to leave a row out</small></div>
+    <div class="ed-cols ed-t"><span>On</span><span>Name in email</span><span>QuickBooks account(s)</span><span>Date rule</span><span></span></div>
+    ${t.map((x, i) => `<div class="ed-row ed-t ${x.enabled ? '' : 'off'}">
+      <label class="sw" title="Include in email"><input type="checkbox" data-t="${i}" data-f="enabled" ${x.enabled ? 'checked' : ''}></label>
+      <input type="text" data-t="${i}" data-f="label" value="${esc(x.label)}" aria-label="Row name">
+      <div class="chips">${x.accounts.map((a, j) => `<span class="achip" title="${esc(a)}"><span>${esc(shortName(a))}</span><button data-t-rm="${i}:${j}" aria-label="Remove account">×</button></span>`).join('')}
+        ${pickers ? `<select data-t-add="${i}" aria-label="Add account">${acctOptions('', { placeholder: x.accounts.length ? '+ add another account' : 'Choose account…' })}</select>`
+                  : `<input type="text" data-t-addtxt="${i}" placeholder="Account name, then Enter">`}</div>
+      <select data-t="${i}" data-f="rule" aria-label="Date rule">${ruleOpts(x.rule)}</select>
+      ${mv('t', i, t.length)}</div>`).join('')}
+    <button class="btn sm add-row" id="addTask">+ Add task row</button>
+
+    <div class="ed-h" style="margin-top:22px">Clearing account balances <small>"Balance as of" table</small></div>
+    <div class="ed-cols ed-b"><span>On</span><span>Name in email</span><span>QuickBooks account</span><span></span></div>
+    ${b.map((x, i) => `<div class="ed-row ed-b ${x.enabled ? '' : 'off'}">
+      <label class="sw" title="Include in email"><input type="checkbox" data-b="${i}" data-f="enabled" ${x.enabled ? 'checked' : ''}></label>
+      <input type="text" data-b="${i}" data-f="label" value="${esc(x.label)}" aria-label="Row name">
+      ${pickers ? `<select data-b="${i}" data-f="account" aria-label="Account">${acctOptions(x.account, { placeholder: 'Choose account…' })}</select>`
+                : `<input type="text" data-b="${i}" data-f="account" value="${esc(x.account)}" placeholder="Exact QuickBooks account name">`}
+      ${mv('b', i, b.length)}</div>`).join('')}
+    <button class="btn sm add-row" id="addBal">+ Add balance row</button>
+
+    <div class="ed-foot">
+      <button class="btn primary" id="saveSettings"><span class="spin"></span>Save</button>
+      <button class="btn" id="cancelSettings">Cancel</button>
+      <span class="spacer"></span>
+      <button class="btn sm danger" id="resetSettings">Restore standard setup</button>
+    </div></div>`;
+}
+
+async function openEditor() {
+  editing = true;
+  draftS = JSON.parse(JSON.stringify({ tasks: settings.tasks, balances: settings.balances }));
+  renderSettings();
+  if (!accountsList && conns?.quickbooks.connected) {
+    accountsState = 'loading'; renderEditor();
+    try {
+      accountsList = (await api(`/api/accounts?client=${encodeURIComponent($('client').value)}`)).accounts;
+      accountsState = '';
+    } catch (e) { accountsState = 'error'; show(null, 'Could not load QuickBooks accounts: ' + esc(e.message), 'warn'); }
+    if (editing) renderEditor();
+  }
+}
+
+$('editSettings').onclick = openEditor;
+
+// One listener for everything inside the editor.
+$('settingsBody').addEventListener('input', (e) => {
+  const el = e.target;
+  if (!editing) return;
+  if (el.dataset.f && (el.dataset.t || el.dataset.b)) {
+    const list = el.dataset.t !== undefined ? draftS.tasks : draftS.balances;
+    const row = list[Number(el.dataset.t ?? el.dataset.b)];
+    row[el.dataset.f] = el.type === 'checkbox' ? el.checked : el.value;
+    if (el.type === 'checkbox' || el.tagName === 'SELECT') renderEditor();
+  }
+});
+$('settingsBody').addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.dataset.tAdd !== undefined && el.value) {
+    const row = draftS.tasks[Number(el.dataset.tAdd)];
+    if (!row.accounts.includes(el.value)) row.accounts.push(el.value);
+    renderEditor();
+  }
+});
+$('settingsBody').addEventListener('keydown', (e) => {
+  const el = e.target;
+  if (el.dataset.tAddtxt !== undefined && e.key === 'Enter' && el.value.trim()) {
+    e.preventDefault();
+    const row = draftS.tasks[Number(el.dataset.tAddtxt)];
+    if (!row.accounts.includes(el.value.trim())) row.accounts.push(el.value.trim());
+    renderEditor();
+    document.querySelector(`[data-t-addtxt="${el.dataset.tAddtxt}"]`)?.focus();
+  }
+});
+$('settingsBody').addEventListener('click', async (e) => {
+  const el = e.target.closest('button');
+  if (!el || !editing) return;
+  const d = el.dataset;
+  const move = (list, i, by) => { const [x] = list.splice(i, 1); list.splice(i + by, 0, x); };
+  if (d.tRm) { const [i, j] = d.tRm.split(':').map(Number); draftS.tasks[i].accounts.splice(j, 1); return renderEditor(); }
+  if (d.tUp) { move(draftS.tasks, Number(d.tUp), -1); return renderEditor(); }
+  if (d.tDown) { move(draftS.tasks, Number(d.tDown), 1); return renderEditor(); }
+  if (d.tDel) { draftS.tasks.splice(Number(d.tDel), 1); return renderEditor(); }
+  if (d.bUp) { move(draftS.balances, Number(d.bUp), -1); return renderEditor(); }
+  if (d.bDown) { move(draftS.balances, Number(d.bDown), 1); return renderEditor(); }
+  if (d.bDel) { draftS.balances.splice(Number(d.bDel), 1); return renderEditor(); }
+  if (el.id === 'addTask') { draftS.tasks.push({ label: 'New task', accounts: [], rule: 'positive', enabled: true }); renderEditor(); return document.querySelector(`[data-t="${draftS.tasks.length - 1}"][data-f="label"]`)?.select(); }
+  if (el.id === 'addBal') { draftS.balances.push({ label: 'New balance', account: '', enabled: true }); renderEditor(); return document.querySelector(`[data-b="${draftS.balances.length - 1}"][data-f="label"]`)?.select(); }
+  if (el.id === 'cancelSettings') { editing = false; return renderSettings(); }
+  if (el.id === 'resetSettings') {
+    if (!el.classList.contains('confirm')) { el.classList.add('confirm'); el.textContent = 'Click again to restore'; return; }
+    return saveSettings({ reset: true }, el);
+  }
+  if (el.id === 'saveSettings') return saveSettings(draftS, el);
+});
+
+async function saveSettings(payload, btn) {
+  busy(btn, true);
+  try {
+    settings = await api('/api/settings', { method: 'POST', body: JSON.stringify({ client: $('client').value, ...payload }) });
+    editing = false;
+    renderSettings();
+    updateFetchText();
+    show(null, '');
+    toast(payload.reset ? 'Standard setup restored.' : 'Saved. These rows are used for every email until you change them.');
+    if (current) { hideResults(); $('fetchTxt').innerHTML = '<b>Rows changed.</b> Click Fetch to get figures with the new rows.'; }
+  } catch (e) {
+    show(null, esc(e.message), 'err');
+    busy(btn, false);
+  }
 }
 
 function freshness(date, asOf) {
@@ -508,8 +762,8 @@ function fill(data) {
   $('cc').value = (data.email.cc || []).join(', ');
   $('subject').value = data.email.subject;
   setPreview(data.email);
-  $('emptyState').classList.add('hidden');
   $('editor').classList.remove('hidden');
+  $('emailSec').classList.remove('hidden');
   renderStatus();
   step(2);
   document.querySelectorAll('#editor input').forEach((el) => el.addEventListener('input', () => { renderStatus(); schedulePreview(); }));
@@ -576,7 +830,6 @@ $('draft').onclick = async () => {
     const { email } = await api('/api/draft', { method: 'POST', body: JSON.stringify(edited()) });
     setPreview(email);
     step(4);
-    $('st3').classList.add('done');
     show(null, 'Draft saved in Gmail. Open Gmail → Drafts to review and send it.', 'ok');
     toast('Draft saved in Gmail. Open Drafts to review and send it.');
   } catch (e) {
@@ -593,11 +846,12 @@ $('loadAudit').onclick = async () => {
     const fmt = (iso) => new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
     const label = { login: 'Signed in', logout: 'Signed out', login_denied: 'Sign-in refused', fetch: 'Fetched from QuickBooks', fetch_failed: 'Fetch failed',
       draft_created: 'Created Gmail draft', draft_failed: 'Scheduled draft failed', quickbooks_connected: 'Connected QuickBooks', gmail_connected: 'Connected Gmail',
-      quickbooks_disconnected: 'Disconnected QuickBooks', gmail_disconnected: 'Disconnected Gmail' };
+      quickbooks_disconnected: 'Disconnected QuickBooks', gmail_disconnected: 'Disconnected Gmail',
+      settings_changed: 'Changed what goes in the email', settings_reset: 'Restored the standard email rows' };
     const tone = (a) => (/denied|failed|disconnected/.test(a) ? 'bad' : /draft_created|connected/.test(a) ? 'ok' : '');
     $('audit').innerHTML = entries.length
       ? entries.map((e) => `<li><span class="pt ${tone(e.action)}"></span><div>
-          <div class="what">${esc(label[e.action] || e.action)}${e.subject ? ` · ${esc(e.subject)}` : ''}${e.company ? ` · ${esc(e.company)}` : ''}${e.account ? ` · ${esc(e.account)}` : ''}</div>
+          <div class="what">${esc(label[e.action] || e.action)}${e.subject ? ` · ${esc(e.subject)}` : ''}${e.company ? ` · ${esc(e.company)}` : ''}${e.account ? ` · ${esc(e.account)}` : ''}${e.rows ? ` · ${esc(e.rows)}` : ''}</div>
           <div class="meta">${esc(e.email)} · ${esc(fmt(e.at))}${e.to ? ` · to ${esc(e.to.join(', '))}` : ''}${e.error ? ` · ${esc(e.error)}` : ''}</div></div></li>`).join('')
       : `<li><span></span><div class="meta">${stored ? 'No activity yet.' : 'Activity is only kept once a database (Neon) is connected. Until then it is in the Vercel logs.'}</div></li>`;
     $('auditBox').classList.remove('hidden');

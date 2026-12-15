@@ -111,6 +111,12 @@ export const generalLedger = {
     ['2026-12-10', 'Deposit', 345.42],
     ['2026-12-11', 'Deposit', -4270.8],
   ]),
+  // Onyx: made-up rows; last positive entry 12/09, then a payout on 12/11
+  22: gl('Onyx Clearing Account', '22', [
+    ['2026-12-08', 'Deposit', 1520.4],
+    ['2026-12-09', 'Deposit', 980.15],
+    ['2026-12-11', 'Deposit', -2500.55],
+  ]),
   10: gl('LXP First Citizen 8579', '10', [
     ['2026-10-29', 'Deposit', 500, 'R'],
     ['2026-11-20', 'Deposit', 100, 'C'],

@@ -98,6 +98,18 @@ click **Sign in with Google** as an admin. The **Connections** panel at the top 
 ## Changing who can use it
 Edit `ALLOWED_EMAILS` / `ADMIN_EMAILS` in Vercel → Settings → Environment Variables, then redeploy.
 
+## Choosing what goes in the email (on the page)
+Section **2 · What goes in the email** → **Change**:
+- **Task rows** ("Categorized/Completed Till"): tick or untick rows, rename them, reorder them, add rows, and pick one or more
+  QuickBooks accounts from a list. Each row has a date rule:
+  - *Last positive entry*: clearing accounts (Sezzle, First Citizen, Onyx). Payouts to the bank are ignored.
+  - *Last entry of any kind*: e.g. Bank Updation on First Citizen 8740.
+  - *Last reconciled (statement month-end)*: Bank Reconciliation.
+- **Clearing account balances**: tick or untick, rename, reorder, add rows, and pick the account.
+- **Save**: the choice is stored in the database and used for every email, including the automatic Friday draft, until
+  someone changes it. **Restore standard setup** goes back to the defaults in `config/clients.js` (which include Onyx).
+- Rows are numbered 1, 2, 3… automatically. Every change is recorded in Recent activity.
+
 ## Changing recipients and email wording (environment variables)
 Set these in Vercel → Settings → Environment Variables, then **redeploy** (Vercel only picks up changed variables on a new deployment):
 
