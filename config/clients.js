@@ -10,6 +10,8 @@
 // Task types:
 //   lastTxnDate    -> date of the latest transaction posted to the account(s)
 //                     up to today ("how far is it updated")
+//                     positiveOnly: true -> only the latest POSITIVE amount counts
+//                     (clearing accounts: ignore payouts to the bank)
 //   lastReconciled -> latest reconciled transaction in the account(s);
 //                     reconRule "monthEnd" reports the end of that month
 //                     (statement end), "txnDate" reports the transaction date
@@ -38,13 +40,20 @@ export default {
       signature: 'Pooja Kasera',
     },
     tasks: [
-      { no: 1, label: 'Sezzle Payment Clearing', type: 'lastTxnDate', accounts: ['Sezzle Clearing Account'] },
+      {
+        no: 1,
+        label: 'Sezzle Payment Clearing',
+        type: 'lastTxnDate',
+        positiveOnly: true,
+        accounts: ['Sezzle Clearing Account'],
+      },
       {
         no: 2,
         label: 'Bank Updation',
         type: 'lastTxnDate',
-        accounts: ['LXP First Citizen 8579', 'LXP First Citizen 8740'],
-        combine: 'min',
+        // Most activity runs through 8740, so its latest categorized
+        // transaction is the "updated till" date (Banking -> Categorized tab).
+        accounts: ['LXP First Citizen 8740'],
       },
       {
         no: 3,
@@ -54,7 +63,13 @@ export default {
         accounts: ['LXP First Citizen 8579', 'LXP First Citizen 8740'],
         combine: 'min',
       },
-      { no: 4, label: 'First Citizen Clearing', type: 'lastTxnDate', accounts: ['First Citizen Clearing Account'] },
+      {
+        no: 4,
+        label: 'First Citizen Clearing',
+        type: 'lastTxnDate',
+        positiveOnly: true,
+        accounts: ['First Citizen Clearing Account'],
+      },
     ],
     balances: [
       { label: 'First Citizen Clearing', account: 'First Citizen Clearing Account' },

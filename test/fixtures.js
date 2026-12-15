@@ -98,9 +98,18 @@ export const generalLedger = {
     ['2026-12-10', 'Expense', -199.3],
     ['2026-12-10', 'Deposit', 519.95],
   ]),
+  // Sezzle: rows from the Sezzle clearing screenshot (12/07-12/11)
   21: gl('Sezzle Clearing Account', '21', [
-    ['2026-12-01', 'Deposit', 1200],
-    ['2026-12-09', 'Deposit', 420.16],
+    ['2026-12-07', 'Deposit', -570.94],
+    ['2026-12-07', 'Deposit', 570.94],
+    ['2026-12-08', 'Deposit', -3420.46],
+    ['2026-12-08', 'Deposit', 3285.83],
+    ['2026-12-09', 'Refund', -196.89],
+    ['2026-12-09', 'Deposit', -11978.69],
+    ['2026-12-09', 'Deposit', 849.09],
+    ['2026-12-10', 'Deposit', -873.19],
+    ['2026-12-10', 'Deposit', 345.42],
+    ['2026-12-11', 'Deposit', -4270.8],
   ]),
   10: gl('LXP First Citizen 8579', '10', [
     ['2026-10-29', 'Deposit', 500, 'R'],

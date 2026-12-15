@@ -44,8 +44,9 @@ test('builds the LXP status from QuickBooks data', async () => {
   const data = await buildStatus('lxp', { today: '2026-12-11' });
   const byLabel = Object.fromEntries(data.tasks.map((t) => [t.label, t.date]));
   assert.equal(byLabel['First Citizen Clearing'], '2026-12-10'); // matches the screenshot / transcript
-  assert.equal(byLabel['Sezzle Payment Clearing'], '2026-12-09');
-  assert.equal(byLabel['Bank Updation'], '2026-12-08'); // min of 12/08 and 12/10
+  // last POSITIVE Sezzle entry is 12/10 (345.42); the 12/11 payout (-4,270.80) is ignored
+  assert.equal(byLabel['Sezzle Payment Clearing'], '2026-12-10');
+  assert.equal(byLabel['Bank Updation'], '2026-12-10'); // latest transaction in First Citizen 8740 only
   assert.equal(byLabel['Bank Reconciliation'], '2026-10-31'); // last reconciled txn in Oct -> statement end
   assert.deepEqual(
     data.balances.map((b) => [b.label, b.amount]),
@@ -64,7 +65,7 @@ test('builds the LXP status from QuickBooks data', async () => {
   const email = renderEmail(getClient('lxp'), data);
   assert.equal(email.subject, 'LXP- Weekly Work status _12.11.2026');
   assert.deepEqual(email.to, ['admin@clubhousedrops.com']);
-  for (const s of ['Hi Cody,', '12/10/2026', '12/09/2026', '10/31/2026', 'Balance as of 12/11/2026', '$2,220.16', '$45,682.41', '$0<', 'Pooja Kasera']) {
+  for (const s of ['Hi Cody,', '12/10/2026', '10/31/2026', 'Balance as of 12/11/2026', '$2,220.16', '$45,682.41', '$0<', 'Pooja Kasera']) {
     assert.ok(email.html.includes(s), `missing ${s}`);
   }
 });
@@ -126,4 +127,16 @@ test('email settings come from environment variables when set', () => {
     for (const k of keys) delete process.env[k];
   }
   assert.deepEqual(getClient('lxp').email.to, ['admin@clubhousedrops.com']); // falls back to config
+});
+
+test('positiveOnly ignores payouts; without it the latest entry counts', async () => {
+  const { accountDate } = await import('../lib/reports.js');
+  const txns = [
+    { date: '2026-12-10', amount: 345.42 },
+    { date: '2026-12-10', amount: -873.19 },
+    { date: '2026-12-11', amount: -4270.8 },
+  ];
+  assert.equal(accountDate({ type: 'lastTxnDate', positiveOnly: true }, txns, '2026-12-15'), '2026-12-10');
+  assert.equal(accountDate({ type: 'lastTxnDate' }, txns, '2026-12-15'), '2026-12-11');
+  assert.equal(accountDate({ type: 'lastTxnDate', positiveOnly: true }, [{ date: '2026-12-11', amount: -5 }], '2026-12-15'), null);
 });
