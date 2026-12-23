@@ -27,7 +27,7 @@ export default {
       greeting: 'Hi Cody,',
       intro: 'Please review the tasks below:',
       closing: 'Thank you,',
-      signature: 'Pooja Kasera',
+      signature: 'GATP Solutions',
     },
     // DEFAULT rows only. Once someone changes them on the page ("What goes in
     // the email"), the saved choice in the database is used instead.
@@ -39,7 +39,7 @@ export default {
       { label: 'Bank Updation', rule: 'last', accounts: ['LXP First Citizen 8740'] },
       { label: 'Bank Reconciliation', rule: 'reconciled', accounts: ['LXP First Citizen 8579', 'LXP First Citizen 8740'] },
       { label: 'First Citizen Clearing', rule: 'positive', accounts: ['First Citizen Clearing Account'] },
-      { label: 'Onyx Payment Clearing', rule: 'positive', accounts: ['Onyx Clearing Account'] },
+      { label: 'Onyx Clearing Account', rule: 'positive', accounts: ['Onyx Clearing Account'] },
     ],
     balances: [
       { label: 'First Citizen Clearing', account: 'First Citizen Clearing Account' },

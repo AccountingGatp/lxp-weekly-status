@@ -48,7 +48,7 @@ test('builds the LXP status from QuickBooks data', async () => {
   assert.equal(byLabel['Sezzle Payment Clearing'], '2026-12-10');
   assert.equal(byLabel['Bank Updation'], '2026-12-10'); // latest transaction in First Citizen 8740 only
   assert.equal(byLabel['Bank Reconciliation'], '2026-10-31'); // last reconciled txn in Oct -> statement end
-  assert.equal(byLabel['Onyx Payment Clearing'], '2026-12-09'); // last positive Onyx entry
+  assert.equal(byLabel['Onyx Clearing Account'], '2026-12-09'); // last positive Onyx entry
   assert.deepEqual(
     data.tasks.map((t) => [t.no, t.label]),
     [
@@ -56,7 +56,7 @@ test('builds the LXP status from QuickBooks data', async () => {
       [2, 'Bank Updation'],
       [3, 'Bank Reconciliation'],
       [4, 'First Citizen Clearing'],
-      [5, 'Onyx Payment Clearing'],
+      [5, 'Onyx Clearing Account'],
     ],
   );
   assert.deepEqual(
@@ -77,7 +77,7 @@ test('builds the LXP status from QuickBooks data', async () => {
   const email = renderEmail(getClient('lxp'), data);
   assert.equal(email.subject, 'LXP- Weekly Work status _12.11.2026');
   assert.deepEqual(email.to, ['admin@clubhousedrops.com']);
-  for (const s of ['Hi Cody,', '12/10/2026', '10/31/2026', 'Balance as of 12/11/2026', '$2,220.16', '$45,682.41', '$0<', 'Pooja Kasera']) {
+  for (const s of ['Hi Cody,', '12/10/2026', '10/31/2026', 'Balance as of 12/11/2026', '$2,220.16', '$45,682.41', '$0<', 'Thank you,<br>GATP Solutions']) {
     assert.ok(email.html.includes(s), `missing ${s}`);
   }
 });
@@ -151,4 +151,57 @@ test('positiveOnly ignores payouts; without it the latest entry counts', async (
   assert.equal(accountDate({ type: 'lastTxnDate', positiveOnly: true }, txns, '2026-12-15'), '2026-12-10');
   assert.equal(accountDate({ type: 'lastTxnDate' }, txns, '2026-12-15'), '2026-12-11');
   assert.equal(accountDate({ type: 'lastTxnDate', positiveOnly: true }, [{ date: '2026-12-11', amount: -5 }], '2026-12-15'), null);
+});
+
+test('negative balances get a NOTE; none when nothing is negative', async () => {
+  const { buildNote } = await import('../lib/email.js');
+  const client = getClient('lxp');
+  const FC = 'Payment Processor Clearing Accounts:First Citizen Clearing Account';
+  const ONYX = 'Payment Processor Clearing Accounts:Onyx Clearing Account';
+  // figures from the 12/18/2026 email
+  const data = {
+    asOf: '2026-12-18',
+    tasks: [
+      { no: 4, label: 'First Citizen Clearing', date: '2026-12-12', accounts: [FC] },
+      { no: 5, label: 'Onyx Clearing Account', date: '2026-12-03', accounts: [ONYX] },
+    ],
+    balances: [
+      { label: 'First Citizen Clearing', amount: -37047.2, account: FC },
+      { label: 'Sezzle', amount: 3378.04, account: 'x:Sezzle Clearing Account' },
+      { label: 'Onyx', amount: -139572.61, account: ONYX },
+      { label: 'Undeposited fund', amount: 223014.64, account: 'Undeposited Funds' },
+    ],
+  };
+  assert.equal(
+    buildNote(data),
+    '1) Please note that the negative balance in the First Citizen Clearing account is due to deposits not being recorded after December 12, 2026. And similarly, the Onyx clearing account is negative due to deposits not being recorded after December 3, 2026.',
+  );
+  const email = renderEmail(client, data);
+  assert.ok(email.html.includes('NOTE-<br>1) Please note'));
+  assert.ok(email.html.indexOf('NOTE-') > email.html.indexOf('</table>'));
+  assert.ok(email.html.indexOf('NOTE-') < email.html.indexOf('Thank you,'));
+  assert.ok(email.text.includes('NOTE-'));
+
+  // nothing negative -> no note at all
+  const positive = { ...data, balances: data.balances.map((b) => ({ ...b, amount: Math.abs(b.amount) })) };
+  assert.equal(buildNote(positive), '');
+  assert.ok(!renderEmail(client, positive).html.includes('NOTE'));
+
+  // a hand-written note replaces the automatic one; '' removes it
+  assert.ok(renderEmail(client, data, { note: '1) Custom note.' }).html.includes('1) Custom note.'));
+  assert.ok(!renderEmail(client, data, { note: '' }).html.includes('NOTE'));
+});
+
+test('greeting and intro can be switched off with "none"', () => {
+  process.env.LXP_EMAIL_GREETING = 'none';
+  process.env.LXP_EMAIL_INTRO = 'none';
+  try {
+    const html = renderEmail(getClient('lxp'), { asOf: '2026-12-18', tasks: [], balances: [] }).html;
+    assert.ok(!html.includes('Hi Cody'));
+    assert.ok(!html.includes('Please review'));
+    assert.ok(!html.includes('<p></p>'));
+  } finally {
+    delete process.env.LXP_EMAIL_GREETING;
+    delete process.env.LXP_EMAIL_INTRO;
+  }
 });

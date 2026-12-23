@@ -41,7 +41,7 @@ before(() => {
     QB_REFRESH_TOKEN: 'rt',
     QB_REALM_ID_LXP: '9130',
   });
-  for (const k of ['DATABASE_URL', 'POSTGRES_URL', 'KV_REST_API_URL', 'LXP_EMAIL_TO']) delete process.env[k];
+  for (const k of ['DATABASE_URL', 'POSTGRES_URL', 'KV_REST_API_URL', 'LXP_EMAIL_TO', 'LXP_EMAIL_CLOSING', 'LXP_EMAIL_SIGNATURE']) delete process.env[k];
   const db = newDb();
   const { Pool } = db.adapters.createPg();
   pool = new Pool();
@@ -66,7 +66,7 @@ after(async () => {
 
 test('defaults include Onyx in both sections', () => {
   const d = defaultSettings('lxp');
-  assert.ok(d.tasks.some((t) => t.label === 'Onyx Payment Clearing' && t.rule === 'positive'));
+  assert.ok(d.tasks.some((t) => t.label === 'Onyx Clearing Account' && t.rule === 'positive'));
   assert.ok(d.balances.some((b) => b.label === 'Onyx' && b.account === 'Onyx Clearing Account'));
 });
 
@@ -91,7 +91,7 @@ test('default settings are reported as default', async () => {
 test('saved choices are kept and used by the fetch, numbered 1, 2, 3...', async () => {
   const d = defaultSettings('lxp');
   const tasks = d.tasks.map((t) => (t.label === 'Bank Reconciliation' ? { ...t, enabled: false } : t));
-  tasks.find((t) => t.label === 'Onyx Payment Clearing').label = 'Onyx Clearing';
+  tasks.find((t) => t.label === 'Onyx Clearing Account').label = 'Onyx Clearing';
   const balances = d.balances.filter((b) => b.label !== 'Undeposited fund');
   let r = await call('../api/settings.js', post({ client: 'lxp', tasks, balances }));
   assert.equal(r.code, 200, r.body?.error);
@@ -131,4 +131,29 @@ test('account list: balance-sheet accounts only, banks first', async () => {
   const full = r.body.accounts.find((a) => a.short === 'Onyx Clearing Account');
   assert.equal(full.name, 'Payment Processor Clearing Accounts:Onyx Clearing Account');
   assert.ok(names.includes('Onyx Clearing Account'));
+});
+
+test('sign-off: default is "Thank you, / GATP Solutions", can be changed and is kept', async () => {
+  let r = await call('../api/settings.js', req({ headers: { cookie: user() } }));
+  assert.deepEqual(r.body.signoff, { closing: 'Thank you,', signature: 'GATP Solutions' });
+
+  let f = await call('../api/status.js', req({ query: { client: 'lxp' }, headers: { cookie: user() } }));
+  assert.ok(f.body.email.html.includes('Thank you,<br>GATP Solutions'));
+
+  const d = defaultSettings('lxp');
+  r = await call('../api/settings.js', post({ client: 'lxp', ...d, signoff: { closing: 'Regards,', signature: 'Pooja Kasera\n GATP Solutions ' } }));
+  assert.equal(r.code, 200, r.body?.error);
+  assert.deepEqual(r.body.signoff, { closing: 'Regards,', signature: 'Pooja Kasera\nGATP Solutions' });
+
+  f = await call('../api/status.js', req({ query: { client: 'lxp' }, headers: { cookie: user() } }));
+  assert.ok(f.body.email.html.includes('Regards,<br>Pooja Kasera<br>GATP Solutions'));
+  assert.ok(f.body.email.text.endsWith('Regards,\nPooja Kasera\nGATP Solutions'));
+
+  // the draft endpoint uses the saved sign-off too
+  const dr = await call('../api/draft.js', post({ client: 'lxp', asOf: '2026-12-22', tasks: [], balances: [], preview: true }));
+  assert.equal(dr.code, 200, dr.body?.error);
+  assert.ok(dr.body.email.html.includes('Regards,<br>Pooja Kasera'));
+
+  assert.throws(() => validateSettings({ ...d, signoff: { closing: ' ', signature: '' } }), /Sign-off/);
+  await call('../api/settings.js', post({ client: 'lxp', reset: true }));
 });

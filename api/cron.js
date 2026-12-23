@@ -3,6 +3,7 @@
 import { isCron } from '../lib/auth.js';
 import { buildStatus, getClient, clientKeys } from '../lib/build.js';
 import { renderEmail } from '../lib/email.js';
+import { clientForEmail } from '../lib/settings.js';
 import { createDraft } from '../lib/gmail.js';
 import { kvGet, kvSet, audit } from '../lib/store.js';
 import { todayISO } from '../lib/dates.js';
@@ -21,7 +22,7 @@ export default async function handler(req, res) {
         continue;
       }
       const data = await buildStatus(key, { today });
-      const draft = await createDraft(renderEmail(client, data));
+      const draft = await createDraft(renderEmail(await clientForEmail(key), data));
       await kvSet(doneKey, draft, 3 * 24 * 3600);
       await audit('scheduler', 'draft_created', { client: key });
       results.push({ client: key, draft, warnings: data.warnings });

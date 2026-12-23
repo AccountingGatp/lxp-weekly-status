@@ -109,6 +109,19 @@ Section **2 · What goes in the email** → **Change**:
 - **Save**: the choice is stored in the database and used for every email, including the automatic Friday draft, until
   someone changes it. **Restore standard setup** goes back to the defaults in `config/clients.js` (which include Onyx).
 - Rows are numbered 1, 2, 3… automatically. Every change is recorded in Recent activity.
+- **Sign-off**: the closing line (default "Thank you,") and the name/company lines (default "GATP Solutions",
+  one per line). A sign-off saved here wins over the `LXP_EMAIL_CLOSING` / `LXP_EMAIL_SIGNATURE` variables.
+
+## NOTE for negative balances
+If any balance in the email is negative, a note is added under the table automatically, worded like:
+
+> NOTE-
+> 1) Please note that the negative balance in the First Citizen Clearing account is due to deposits not being recorded after
+> December 12, 2026. And similarly, the Onyx clearing account is negative due to deposits not being recorded after December 3, 2026.
+
+The date for each account is that account's "Completed till" date from the task rows. If nothing is negative, there is
+no note. On the page (section 5) the note can be edited before drafting; "Use the automatic note again" undoes edits.
+The Friday automatic draft always uses the automatic note.
 
 ## Changing recipients and email wording (environment variables)
 Set these in Vercel → Settings → Environment Variables, then **redeploy** (Vercel only picks up changed variables on a new deployment):

@@ -4,6 +4,7 @@
 import { requireUser } from '../lib/auth.js';
 import { getClient, cleanEdited } from '../lib/build.js';
 import { renderEmail } from '../lib/email.js';
+import { clientForEmail } from '../lib/settings.js';
 import { createDraft } from '../lib/gmail.js';
 import { audit } from '../lib/store.js';
 
@@ -13,7 +14,8 @@ export default async function handler(req, res) {
   if (!user) return;
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
-    const client = getClient(body.client);
+    getClient(body.client);
+    const client = await clientForEmail(body.client);
     const { data, overrides } = cleanEdited(body, client);
     const email = renderEmail(client, data, overrides);
     if (body.preview) return res.status(200).json({ email });
